@@ -1,23 +1,63 @@
 package com.example.taxigueme.view;
 
+import android.content.res.ColorStateList;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.View;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.taxigueme.R;
+import com.example.taxigueme.model.EstadoTaxi;
+import com.example.taxigueme.model.Taxi;
+import com.example.taxigueme.model.Ubicacion;
+import com.example.taxigueme.model.Usuario;
 import com.example.taxigueme.repository.GpsLiveData;
 import com.example.taxigueme.util.Recurso;
 import com.example.taxigueme.viewmodel.TaxistaViewModel;
+import com.google.android.gms.maps.CameraUpdateFactory;
+import com.google.android.gms.maps.GoogleMap;
+import com.google.android.gms.maps.OnMapReadyCallback;
+import com.google.android.gms.maps.SupportMapFragment;
+import com.google.android.gms.maps.model.Marker;
+import com.google.android.gms.maps.model.MarkerOptions;
+import com.google.android.material.materialswitch.MaterialSwitch;
+import com.google.android.material.snackbar.Snackbar;
 
 /**
- * Interfaz del TAXISTA (panel). En los siguientes commits contendrá el mapa,
- * el interruptor de servicio y las ofertas de viaje.
+ * VISTA del panel del taxista (característica 7).
+ *
+ * <p>El interruptor refleja SIEMPRE el estado guardado en Firestore (no el que el
+ * usuario acaba de tocar): si la escritura falla, vuelve a su posición real.</p>
  */
-public class TaxistaActivity extends UbicacionActivity {
+public class TaxistaActivity extends UbicacionActivity implements OnMapReadyCallback {
+
+    /** Cada 30 s se avisa al servidor de que el taxi sigue conectado. */
+    private static final long INTERVALO_LATIDO_MS = 30_000;
 
     private TaxistaViewModel viewModel;
+    private GoogleMap mapa;
+    private Marker miMarcador;
+    private boolean camaraCentrada;
+    private Usuario perfil;
+
+    private MaterialSwitch servicioSwitch;
+    private TextView estadoTexto, detalleTexto;
+    private View indicador, progreso;
+    private boolean actualizandoSwitch;
+
+    private final Handler temporizador = new Handler(Looper.getMainLooper());
+    private final Runnable latido = new Runnable() {
+        @Override
+        public void run() {
+            viewModel.latido();
+            temporizador.postDelayed(this, INTERVALO_LATIDO_MS);
+        }
+    };
 
     @Override
     protected int layout() {
@@ -35,15 +75,123 @@ public class TaxistaActivity extends UbicacionActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         if (isFinishing()) return;
-        TextView saludo = findViewById(R.id.saludoTextView);
+        servicioSwitch = findViewById(R.id.servicioSwitch);
+        estadoTexto = findViewById(R.id.estadoTextView);
+        detalleTexto = findViewById(R.id.detalleTextView);
+        indicador = findViewById(R.id.indicadorEstado);
+        progreso = findViewById(R.id.progreso);
+
         sesion.getPerfil().observe(this, r -> {
             if (r != null && r.getEstado() == Recurso.Estado.EXITO && r.getDatos() != null) {
-                saludo.setText(getString(R.string.saludo, r.getDatos().getNombre()));
+                perfil = r.getDatos();
+                getSupportActionBar().setSubtitle(getString(R.string.saludo, perfil.getNombre()));
             }
         });
-        // Commit 8: comprobación del GPS (en el commit 9/10 se sustituye por el mapa)
-        TextView posicion = findViewById(R.id.posicionTextView);
-        viewModel.getMiUbicacion().observe(this, u ->
-                posicion.setText(getString(R.string.tu_posicion, u.toString())));
+        servicioSwitch.setOnCheckedChangeListener((boton, marcado) -> {
+            if (!actualizandoSwitch) viewModel.cambiarServicio(marcado, perfil);
+        });
+        viewModel.getMiTaxi().observe(this, this::mostrarTaxi);
+        viewModel.getOperacion().observe(this, this::mostrarOperacion);
+        // Cada posición nueva del GPS se publica (si está en servicio)
+        viewModel.getMiUbicacion().observe(this, u -> {
+            viewModel.posicionRecibida(u);
+            mostrarMiPosicion(u);
+        });
+
+        SupportMapFragment fragment = (SupportMapFragment)
+                getSupportFragmentManager().findFragmentById(R.id.mapa);
+        if (fragment != null) fragment.getMapAsync(this);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        temporizador.postDelayed(latido, INTERVALO_LATIDO_MS);
+    }
+
+    @Override
+    protected void onPause() {
+        temporizador.removeCallbacks(latido);
+        super.onPause();
+    }
+
+    @Override
+    public void onMapReady(@NonNull GoogleMap googleMap) {
+        mapa = googleMap;
+        Mapas.configurar(this, mapa);
+        mapa.moveCamera(CameraUpdateFactory.newLatLngZoom(Mapas.POSICION_INICIAL, Mapas.ZOOM_CIUDAD));
+        mostrarMiPosicion(viewModel.getMiUbicacion().getValue());
+    }
+
+    private void mostrarMiPosicion(Ubicacion u) {
+        if (mapa == null || u == null) return;
+        if (miMarcador == null) {
+            miMarcador = mapa.addMarker(new MarkerOptions()
+                    .position(Mapas.aLatLng(u))
+                    .title(getString(R.string.mi_taxi))
+                    .icon(Mapas.icono(this, R.drawable.ic_taxi, R.color.taxi_amarillo, R.color.taxi_negro))
+                    .anchor(0.5f, 0.5f));
+        } else {
+            miMarcador.setPosition(Mapas.aLatLng(u));
+        }
+        if (!camaraCentrada) {
+            camaraCentrada = true;
+            mapa.animateCamera(CameraUpdateFactory.newLatLngZoom(Mapas.aLatLng(u), Mapas.ZOOM_CALLE));
+        }
+    }
+
+    /** Pinta el estado real del taxi según Firestore. */
+    private void mostrarTaxi(Recurso<Taxi> recurso) {
+        if (recurso == null) return;
+        Taxi taxi = recurso.getEstado() == Recurso.Estado.EXITO ? recurso.getDatos() : null;
+        EstadoTaxi estado = taxi != null ? taxi.getEstado() : EstadoTaxi.FUERA_DE_SERVICIO;
+
+        actualizandoSwitch = true;
+        servicioSwitch.setChecked(estado != EstadoTaxi.FUERA_DE_SERVICIO);
+        actualizandoSwitch = false;
+        // Con un viaje en marcha no se puede salir de servicio
+        servicioSwitch.setEnabled(estado == EstadoTaxi.LIBRE || estado == EstadoTaxi.FUERA_DE_SERVICIO);
+
+        int texto, detalle, color;
+        switch (estado) {
+            case LIBRE:
+                texto = R.string.estado_libre; detalle = R.string.detalle_libre; color = R.color.estado_libre;
+                break;
+            case OFRECIDO:
+                texto = R.string.estado_ofrecido; detalle = R.string.detalle_ofrecido; color = R.color.taxi_amarillo;
+                break;
+            case OCUPADO:
+                texto = R.string.estado_ocupado; detalle = R.string.detalle_ocupado; color = R.color.estado_ocupado;
+                break;
+            default:
+                texto = R.string.estado_fuera_servicio; detalle = R.string.detalle_fuera_servicio;
+                color = R.color.estado_fuera_servicio;
+                break;
+        }
+        estadoTexto.setText(texto);
+        detalleTexto.setText(detalle);
+        indicador.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(this, color)));
+        if (recurso.getEstado() == Recurso.Estado.ERROR) {
+            Snackbar.make(servicioSwitch, recurso.getMensaje(), Snackbar.LENGTH_LONG).show();
+        }
+    }
+
+    private void mostrarOperacion(Recurso<Boolean> recurso) {
+        boolean cargando = recurso != null && recurso.estaCargando();
+        progreso.setVisibility(cargando ? View.VISIBLE : View.GONE);
+        if (recurso != null && recurso.getEstado() == Recurso.Estado.ERROR) {
+            // Devolver el interruptor a su estado real
+            actualizandoSwitch = true;
+            servicioSwitch.setChecked(viewModel.estaEnServicio());
+            actualizandoSwitch = false;
+            Snackbar.make(servicioSwitch, recurso.getMensaje(), Snackbar.LENGTH_LONG).show();
+            viewModel.errorMostrado();
+        }
+    }
+
+    @Override
+    protected void cerrarSesion() {
+        viewModel.salirDeServicioAlCerrarSesion();
+        super.cerrarSesion();
     }
 }

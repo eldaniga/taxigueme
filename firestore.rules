@@ -14,6 +14,18 @@ service cloud.firestore {
       return autenticado() && request.auth.uid == uid;
     }
 
+    // Lee el rol del perfil del usuario que hace la petición.
+    function rol() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.rol;
+    }
+
+    // Comprueba que una ubicación tiene el formato {lat, lng} con valores válidos.
+    function ubicacionValida(u) {
+      return u is map && u.keys().hasOnly(['lat', 'lng'])
+        && u.lat is number && u.lat >= -90 && u.lat <= 90
+        && u.lng is number && u.lng >= -180 && u.lng <= 180;
+    }
+
     // ---------------------------------------------------------------- users
     // Perfil de cada cuenta: users/{uid} (mismo patrón que la sesión 6).
     match /users/{uid} {
@@ -38,6 +50,43 @@ service cloud.firestore {
              ['nombre', 'email', 'rol', 'matricula', 'fcmToken', 'creado']);
 
       allow delete: if esPropietario(uid);
+    }
+
+    // ---------------------------------------------------------------- taxis
+    // Estado en vivo de cada taxi: taxis/{uid del taxista}.
+    match /taxis/{uid} {
+      // Los pasajeros ven los taxis libres; la asignación los lee en el servidor.
+      allow read: if autenticado();
+
+      // El taxista solo crea/actualiza SU taxi, y solo puede ponerse LIBRE o
+      // FUERA_DE_SERVICIO. OFRECIDO y OCUPADO los pone el servidor (Cloud
+      // Functions usa credenciales de administrador y no pasa por estas reglas).
+      allow create: if esPropietario(uid) && rol() == 'TAXISTA'
+        && camposTaxiValidos()
+        && request.resource.data.estado in ['LIBRE', 'FUERA_DE_SERVICIO']
+        && !('viajeActualId' in request.resource.data);
+
+      allow update: if esPropietario(uid)
+        && camposTaxiValidos()
+        // No puede tocar el viaje asignado
+        && request.resource.data.get('viajeActualId', null) == resource.data.get('viajeActualId', null)
+        && (
+          // o no cambia el estado (solo posición / latido)...
+          request.resource.data.estado == resource.data.estado
+          // ...o entra/sale de servicio cuando no tiene viaje
+          || (resource.data.estado in ['LIBRE', 'FUERA_DE_SERVICIO']
+              && request.resource.data.estado in ['LIBRE', 'FUERA_DE_SERVICIO'])
+        );
+
+      allow delete: if false;
+    }
+
+    function camposTaxiValidos() {
+      return request.resource.data.keys().hasOnly(
+          ['nombre', 'matricula', 'estado', 'ubicacion', 'libreDesde',
+           'viajeActualId', 'actualizado'])
+        && (!('ubicacion' in request.resource.data)
+            || ubicacionValida(request.resource.data.ubicacion));
     }
 
     // Cualquier otra ruta queda cerrada por defecto.

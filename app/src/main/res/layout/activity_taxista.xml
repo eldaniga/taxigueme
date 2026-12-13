@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Interfaz del taxista: barra superior con menú de opciones (sesión 3) y contenido. -->
+<!--
+    Panel del taxista (característica 7): mapa con su posición y una tarjeta
+    inferior con el interruptor de servicio y el estado del taxi.
+-->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/raiz"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -13,38 +17,93 @@
         android:layout_height="?attr/actionBarSize"
         app:title="@string/titulo_taxista" />
 
-    <include layout="@layout/aviso_gps" />
-
-    <LinearLayout
-        android:id="@+id/contenido"
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:padding="@dimen/margen_pantalla">
+        android:layout_weight="1">
 
-        <TextView
-            android:id="@+id/saludoTextView"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/cargando"
-            android:textAppearance="@style/TextAppearance.Taxigueme.Titulo" />
+        <androidx.fragment.app.FragmentContainerView
+            android:id="@+id/mapa"
+            android:name="com.google.android.gms.maps.SupportMapFragment"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
 
-        <TextView
-            android:layout_width="wrap_content"
+        <include
+            layout="@layout/aviso_gps"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/espacio_s"
-            android:gravity="center"
-            android:text="@string/pendiente_panel_taxista"
-            android:textAppearance="@style/TextAppearance.Taxigueme.Subtitulo" />
+            android:layout_gravity="top" />
+    </FrameLayout>
 
-        <TextView
-            android:id="@+id/posicionTextView"
-            android:layout_width="wrap_content"
+    <!-- Tarjeta de servicio -->
+    <com.google.android.material.card.MaterialCardView
+        style="@style/Widget.Material3.CardView.Elevated"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:cardCornerRadius="0dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/espacio_m"
-            android:textAppearance="?attr/textAppearanceBodyMedium"
-            android:textColor="?attr/colorTertiary" />
-    </LinearLayout>
+            android:animateLayoutChanges="true"
+            android:orientation="vertical"
+            android:padding="@dimen/espacio_m">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <View
+                    android:id="@+id/indicadorEstado"
+                    android:layout_width="12dp"
+                    android:layout_height="12dp"
+                    android:background="@drawable/circulo"
+                    android:backgroundTint="@color/estado_fuera_servicio" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/espacio_m"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/estadoTextView"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:accessibilityLiveRegion="polite"
+                        android:text="@string/estado_fuera_servicio"
+                        android:textAppearance="?attr/textAppearanceTitleMedium" />
+
+                    <TextView
+                        android:id="@+id/detalleTextView"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/detalle_fuera_servicio"
+                        android:textAppearance="?attr/textAppearanceBodySmall"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        tools:text="1234 BCD" />
+                </LinearLayout>
+
+                <!-- Interruptor de servicio (equivalente Material del CheckBox de la S2) -->
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/servicioSwitch"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:minHeight="@dimen/tamano_tactil_min"
+                    android:text="@string/en_servicio" />
+            </LinearLayout>
+
+            <com.google.android.material.progressindicator.LinearProgressIndicator
+                android:id="@+id/progreso"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/espacio_s"
+                android:contentDescription="@string/cargando"
+                android:indeterminate="true"
+                android:visibility="gone" />
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
 </LinearLayout>
