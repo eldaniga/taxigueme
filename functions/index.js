@@ -14,11 +14,16 @@
  *   3b. Rechaza o no responde a tiempo                     → se pasa al siguiente taxi
  *   4. Si no queda ninguno, el viaje pasa a SIN_TAXIS.
  *   5. Al terminar o cancelar, el taxi vuelve a estar LIBRE.
+ *
+ * Además envía las NOTIFICACIONES PUSH (característica 5) con Firebase Cloud
+ * Messaging: al taxista cuando se le ofrece un viaje y al pasajero cuando un taxista
+ * lo acepta, aunque la app esté en segundo plano.
  */
 "use strict";
 
 const {initializeApp} = require("firebase-admin/app");
 const {getFirestore, FieldValue, Timestamp} = require("firebase-admin/firestore");
+const {getMessaging} = require("firebase-admin/messaging");
 const {setGlobalOptions} = require("firebase-functions/v2");
 const {onDocumentCreated, onDocumentUpdated} = require("firebase-functions/v2/firestore");
 const {onSchedule} = require("firebase-functions/v2/scheduler");
@@ -38,6 +43,45 @@ const RADIO_ASIGNACION_M = 10000;
 /** Intentos si el taxi elegido deja de estar libre justo antes de ofrecérselo. */
 const MAX_INTENTOS = 5;
 const ESTADOS_FINALES = ["FINALIZADO", "CANCELADO", "SIN_TAXIS"];
+
+// ---------------------------------------------------------------------------
+// Notificaciones push (Firebase Cloud Messaging)
+// ---------------------------------------------------------------------------
+
+const euros = (n) => Number(n || 0).toLocaleString("es-ES", {style: "currency", currency: "EUR"});
+const distancia = (m) => m < 1000 ? `${Math.round(m / 10) * 10} m` :
+  `${(m / 1000).toLocaleString("es-ES", {maximumFractionDigits: 1})} km`;
+
+/**
+ * Envía una notificación al móvil del usuario (users/{uid}.fcmToken).
+ * Si el token ya no es válido (app desinstalada o sesión cerrada), se borra.
+ * Un fallo al notificar nunca debe romper la asignación: solo se registra.
+ */
+async function notificar(uid, titulo, texto, datos = {}) {
+  if (!uid) return;
+  try {
+    const usuario = await db.collection("users").doc(uid).get();
+    const token = usuario.get("fcmToken");
+    if (!token) return;
+    await getMessaging().send({
+      token,
+      notification: {title: titulo, body: texto},
+      data: {titulo, texto, ...datos},
+      android: {
+        priority: "high",
+        notification: {channelId: "viajes", color: "#FFC107", sound: "default"},
+      },
+    });
+  } catch (error) {
+    const caducado = ["messaging/registration-token-not-registered",
+      "messaging/invalid-registration-token"].includes(error.code);
+    if (caducado) {
+      await db.collection("users").doc(uid).update({fcmToken: FieldValue.delete()});
+    } else {
+      logger.warn(`No se pudo notificar a ${uid}`, error);
+    }
+  }
+}
 
 // ---------------------------------------------------------------------------
 // Asignación
@@ -81,6 +125,10 @@ async function ofrecerAlSiguiente(viajeId) {
 
     if (resultado === "ofrecido") {
       logger.info(`Viaje ${viajeId} ofrecido a ${elegido.uid} (${Math.round(elegido.distancia)} m)`);
+      await notificar(elegido.uid, "Nuevo viaje para ti",
+          `Recogida a ${distancia(elegido.distancia)} · ${euros(viaje.precioEstimado)}. ` +
+          `Tienes ${SEGUNDOS_PARA_ACEPTAR} s para aceptarlo.`,
+          {tipo: "OFERTA", viajeId});
       return;
     }
     if (resultado === "terminado") return;
@@ -90,12 +138,17 @@ async function ofrecerAlSiguiente(viajeId) {
 }
 
 async function marcarSinTaxis(viajeRef) {
-  await db.runTransaction(async (tx) => {
+  const pasajeroId = await db.runTransaction(async (tx) => {
     const v = await tx.get(viajeRef);
-    if (v.get("estado") !== "SOLICITADO" || v.get("taxistaOfrecidoId")) return;
+    if (v.get("estado") !== "SOLICITADO" || v.get("taxistaOfrecidoId")) return null;
     tx.update(viajeRef, {estado: "SIN_TAXIS", ofertaExpira: null});
+    return v.get("pasajeroId");
   });
+  if (!pasajeroId) return;
   logger.info(`Viaje ${viajeRef.id}: sin taxis disponibles`);
+  await notificar(pasajeroId, "No hay taxis disponibles",
+      "Ningún taxi cercano ha podido aceptar tu viaje. Inténtalo de nuevo en unos minutos.",
+      {tipo: "SIN_TAXIS", viajeId: viajeRef.id});
 }
 
 /**
@@ -140,10 +193,14 @@ exports.alActualizarViaje = onDocumentUpdated("viajes/{viajeId}", async (evento)
     return;
   }
 
-  // Aceptado: el taxi queda OCUPADO con este viaje
+  // Aceptado: el taxi queda OCUPADO con este viaje y se avisa al pasajero
   if (antes.estado === "SOLICITADO" && despues.estado === "ACEPTADO" && despues.taxistaId) {
     await db.collection("taxis").doc(despues.taxistaId)
         .update({estado: "OCUPADO", viajeActualId: id});
+    await notificar(despues.pasajeroId, "¡Tu taxi está en camino!",
+        `${despues.taxistaNombre || "Tu taxista"} (${despues.taxistaMatricula || ""}) ` +
+        "ha aceptado el viaje. Síguelo en el mapa.",
+        {tipo: "ACEPTADO", viajeId: id});
     return;
   }
 
@@ -151,6 +208,11 @@ exports.alActualizarViaje = onDocumentUpdated("viajes/{viajeId}", async (evento)
   if (!ESTADOS_FINALES.includes(antes.estado) && ESTADOS_FINALES.includes(despues.estado)) {
     const uid = despues.taxistaId || antes.taxistaOfrecidoId;
     await liberarTaxi(uid, id, despues.estado === "FINALIZADO");
+    if (despues.estado === "CANCELADO" && despues.taxistaId) {
+      await notificar(despues.taxistaId, "Viaje cancelado",
+          `${despues.pasajeroNombre || "El pasajero"} ha cancelado el viaje. Vuelves a estar libre.`,
+          {tipo: "CANCELADO", viajeId: id});
+    }
     if (despues.taxistaOfrecidoId) {
       await evento.data.after.ref.update({taxistaOfrecidoId: null, ofertaExpira: null});
     }

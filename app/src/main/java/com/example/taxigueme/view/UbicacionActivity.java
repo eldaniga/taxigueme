@@ -3,6 +3,7 @@ package com.example.taxigueme.view;
 import android.Manifest;
 import android.content.Intent;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.view.View;
@@ -11,6 +12,9 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.core.app.ActivityCompat;
+
+import java.util.ArrayList;
+import java.util.List;
 
 import com.example.taxigueme.R;
 import com.example.taxigueme.repository.GpsLiveData;
@@ -63,10 +67,16 @@ public abstract class UbicacionActivity extends SesionActivity {
 
     private void solicitarPermiso() {
         permisoYaPedido = true;
+        List<String> permisos = new ArrayList<>();
         // Sesión 7: en Android 12+ pedir ambos permite elegir ubicación aproximada o precisa.
-        ActivityCompat.requestPermissions(this, new String[]{
-                Manifest.permission.ACCESS_FINE_LOCATION,
-                Manifest.permission.ACCESS_COARSE_LOCATION}, LOCATION_REQUEST);
+        permisos.add(Manifest.permission.ACCESS_FINE_LOCATION);
+        permisos.add(Manifest.permission.ACCESS_COARSE_LOCATION);
+        // Android 13+: las notificaciones push (característica 5) también requieren permiso.
+        // Se pide en la misma petición: Android no admite dos diálogos de permisos a la vez.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            permisos.add(Manifest.permission.POST_NOTIFICATIONS);
+        }
+        ActivityCompat.requestPermissions(this, permisos.toArray(new String[0]), LOCATION_REQUEST);
     }
 
     @Override

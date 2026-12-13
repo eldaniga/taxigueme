@@ -21,6 +21,8 @@ import com.example.taxigueme.repository.PublicadorPosicion;
 import com.example.taxigueme.repository.TaxiRepository;
 import com.example.taxigueme.repository.ViajeRepository;
 import com.example.taxigueme.util.Recurso;
+import com.google.android.gms.tasks.Task;
+import com.google.android.gms.tasks.Tasks;
 
 import java.util.List;
 
@@ -138,11 +140,12 @@ public class TaxistaViewModel extends AndroidViewModel {
     }
 
     /** Al cerrar sesión, el taxi deja de estar disponible. */
-    public void salirDeServicioAlCerrarSesion() {
+    public Task<Void> salirDeServicioAlCerrarSesion() {
         Taxi taxi = taxiActual();
         if (uid != null && taxi != null && taxi.getEstado() == EstadoTaxi.LIBRE) {
-            taxis.ponerFueraDeServicio(uid);
+            return taxis.ponerFueraDeServicio(uid);
         }
+        return Tasks.forResult(null);
     }
 
     private Taxi taxiActual() {

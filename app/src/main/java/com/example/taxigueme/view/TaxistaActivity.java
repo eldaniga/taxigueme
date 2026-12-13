@@ -269,8 +269,7 @@ public class TaxistaActivity extends UbicacionActivity implements OnMapReadyCall
     }
 
     @Override
-    protected void cerrarSesion() {
-        viewModel.salirDeServicioAlCerrarSesion();
-        super.cerrarSesion();
+    protected com.google.android.gms.tasks.Task<Void> antesDeCerrarSesion() {
+        return viewModel.salirDeServicioAlCerrarSesion();
     }
 }

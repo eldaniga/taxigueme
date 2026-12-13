@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModel;
 import com.example.taxigueme.R;
 import com.example.taxigueme.model.Usuario;
 import com.example.taxigueme.repository.AuthRepository;
+import com.example.taxigueme.repository.NotificacionesRepository;
 import com.example.taxigueme.repository.UsuarioRepository;
 import com.example.taxigueme.util.Recurso;
 import com.google.firebase.FirebaseNetworkException;
@@ -20,6 +21,7 @@ public class SesionViewModel extends ViewModel {
     private final AuthRepository auth;
     private final UsuarioRepository usuarios;
     private final MutableLiveData<Recurso<Usuario>> perfil = new MutableLiveData<>();
+    private final NotificacionesRepository notificaciones = new NotificacionesRepository();
 
     public SesionViewModel() {
         this(new AuthRepository(), new UsuarioRepository());
@@ -48,6 +50,8 @@ public class SesionViewModel extends ViewModel {
         usuarios.obtenerPerfil(uid)
                 .addOnSuccessListener(documento -> {
                     Usuario usuario = documento.exists() ? documento.toObject(Usuario.class) : null;
+                    // Característica 5: este móvil recibirá los avisos de esta cuenta
+                    if (usuario != null) notificaciones.registrarToken(uid);
                     perfil.setValue(usuario != null
                             ? Recurso.exito(usuario)
                             : Recurso.error(R.string.error_perfil_no_encontrado));
@@ -58,6 +62,7 @@ public class SesionViewModel extends ViewModel {
     }
 
     public void cerrarSesion() {
+        notificaciones.invalidarToken();
         auth.cerrarSesion();
         perfil.setValue(null);
     }

@@ -2,6 +2,8 @@ package com.example.taxigueme.view;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.Menu;
 import android.view.MenuItem;
 
@@ -17,6 +19,8 @@ import androidx.lifecycle.ViewModelProvider;
 import com.example.taxigueme.R;
 import com.example.taxigueme.util.Navegacion;
 import com.example.taxigueme.viewmodel.SesionViewModel;
+import com.google.android.gms.tasks.Task;
+import com.google.android.gms.tasks.Tasks;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
@@ -85,9 +89,25 @@ public abstract class SesionActivity extends AppCompatActivity {
                 .show();
     }
 
-    /** Las subclases pueden ampliarlo (p. ej. el taxista se pone fuera de servicio). */
+    /**
+     * Tarea que debe terminar ANTES de cerrar sesión (las escrituras en Firestore
+     * necesitan estar autenticado). Por defecto, ninguna; el taxista se pone fuera
+     * de servicio.
+     */
+    protected Task<Void> antesDeCerrarSesion() {
+        return Tasks.forResult(null);
+    }
+
+    /** Espera a la tarea previa (como mucho 3 s, por si no hay red) y sale. */
     protected void cerrarSesion() {
-        sesion.cerrarSesion();
-        Navegacion.abrirAcceso(this);
+        final boolean[] hecho = {false};
+        Runnable salir = () -> {
+            if (hecho[0] || isFinishing()) return;
+            hecho[0] = true;
+            sesion.cerrarSesion();
+            Navegacion.abrirAcceso(this);
+        };
+        antesDeCerrarSesion().addOnCompleteListener(this, t -> salir.run());
+        new Handler(Looper.getMainLooper()).postDelayed(salir, 3_000);
     }
 }

@@ -157,6 +157,10 @@
     <string name="rechazar">Rechazar</string>
     <string name="oferta_no_disponible">La oferta ya no está disponible</string>
 
+    <!-- Notificaciones (característica 5) -->
+    <string name="canal_viajes">Viajes</string>
+    <string name="canal_viajes_descripcion">Ofertas de viaje y avisos sobre tu taxi</string>
+
     <!-- GPS (sesión 7) -->
     <string name="aviso_sin_permiso">Necesitamos tu ubicación precisa para mostrarte en el mapa</string>
     <string name="conceder_permiso">Permitir</string>
