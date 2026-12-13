@@ -1,5 +1,7 @@
 plugins {
     alias(libs.plugins.android.application)
+    // Lee app/google-services.json y conecta la app con el proyecto Firebase
+    alias(libs.plugins.google.services)
 }
 
 android {
@@ -38,6 +40,14 @@ dependencies {
     implementation(libs.material)
     implementation(libs.activity)
     implementation(libs.constraintlayout)
+
+    // Firebase (sesiones 5 y 6): la BoM coordina las versiones de cada SDK
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.auth)       // Registro e inicio de sesión
+    implementation(libs.firebase.firestore)  // Base de datos en tiempo real
+    implementation(libs.firebase.analytics)  // Eventos de uso (sin datos personales)
+    implementation(libs.firebase.messaging)  // Notificaciones push (FCM)
+
     testImplementation(libs.junit)
     androidTestImplementation(libs.ext.junit)
     androidTestImplementation(libs.espresso.core)

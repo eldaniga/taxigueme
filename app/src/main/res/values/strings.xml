@@ -15,6 +15,10 @@
     <string name="error_generico">Algo ha ido mal. Inténtalo de nuevo.</string>
     <string name="sin_conexion">Sin conexión. Los cambios se enviarán al recuperar la red.</string>
 
+    <!-- Comprobación de la conexión con Firebase (pantalla provisional) -->
+    <string name="firebase_conectado">Conectado a Firebase: %1$s</string>
+    <string name="firebase_no_configurado">Firebase no está configurado</string>
+
     <!-- Accesibilidad: descripciones para lectores de pantalla (TalkBack) -->
     <string name="cd_logo">Logotipo de Taxígueme</string>
 </resources>

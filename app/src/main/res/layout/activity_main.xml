@@ -35,4 +35,14 @@
         android:text="@string/app_lema"
         android:textAppearance="@style/TextAppearance.Taxigueme.Subtitulo" />
 
+    <!-- Comprobación del commit 3: proyecto Firebase al que está conectada la app -->
+    <TextView
+        android:id="@+id/estadoFirebase"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/espacio_l"
+        android:textAppearance="?attr/textAppearanceBodySmall"
+        android:textColor="?attr/colorTertiary"
+        tools:text="Conectado a Firebase: taxigueme" />
+
 </LinearLayout>
