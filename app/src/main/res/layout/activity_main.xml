@@ -21,19 +21,32 @@
         android:src="@drawable/ic_taxi"
         app:tint="?attr/colorPrimary" />
 
+    <!-- Commit 6: datos del perfil leídos de Firestore (users/{uid}) -->
     <TextView
+        android:id="@+id/saludoTextView"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/espacio_m"
         android:text="@string/app_name"
-        android:textAppearance="@style/TextAppearance.Taxigueme.Titulo" />
+        android:textAppearance="@style/TextAppearance.Taxigueme.Titulo"
+        tools:text="Hola, Ana" />
 
     <TextView
+        android:id="@+id/rolTextView"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/espacio_s"
-        android:text="@string/app_lema"
-        android:textAppearance="@style/TextAppearance.Taxigueme.Subtitulo" />
+        android:text="@string/cargando"
+        android:textAppearance="@style/TextAppearance.Taxigueme.Subtitulo"
+        tools:text="Has entrado como pasajero" />
+
+    <Button
+        android:id="@+id/cerrarSesionButton"
+        style="@style/Widget.Taxigueme.Button.Outlined"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/espacio_m"
+        android:text="@string/cerrar_sesion" />
 
     <!-- Comprobación del commit 3: proyecto Firebase al que está conectada la app -->
     <TextView

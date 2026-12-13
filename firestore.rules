@@ -1,0 +1,45 @@
+rules_version = '2';
+
+// Reglas de seguridad de Cloud Firestore para Taxígueme.
+// Se evalúan en el servidor: aunque alguien modifique la app, no puede saltárselas
+// (sesión 6). Este archivo se irá ampliando en cada commit con nuevas colecciones.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function autenticado() {
+      return request.auth != null;
+    }
+
+    function esPropietario(uid) {
+      return autenticado() && request.auth.uid == uid;
+    }
+
+    // ---------------------------------------------------------------- users
+    // Perfil de cada cuenta: users/{uid} (mismo patrón que la sesión 6).
+    match /users/{uid} {
+      // Cualquier usuario autenticado puede leer perfiles: el pasajero necesita
+      // ver el nombre del taxista asignado y viceversa.
+      allow read: if autenticado();
+
+      // Crear: solo el propio usuario, con un rol válido y solo campos conocidos.
+      allow create: if esPropietario(uid)
+        && request.resource.data.keys().hasOnly(
+             ['nombre', 'email', 'rol', 'matricula', 'fcmToken', 'creado'])
+        && request.resource.data.rol in ['PASAJERO', 'TAXISTA']
+        && request.resource.data.nombre is string
+        && request.resource.data.nombre.size() >= 2
+        && request.resource.data.nombre.size() <= 60;
+
+      // Actualizar: solo el propietario y SIN cambiar el rol (evita que un
+      // pasajero se convierta en taxista modificando la app).
+      allow update: if esPropietario(uid)
+        && request.resource.data.rol == resource.data.rol
+        && request.resource.data.keys().hasOnly(
+             ['nombre', 'email', 'rol', 'matricula', 'fcmToken', 'creado']);
+
+      allow delete: if esPropietario(uid);
+    }
+
+    // Cualquier otra ruta queda cerrada por defecto.
+  }
+}

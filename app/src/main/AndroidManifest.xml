@@ -27,9 +27,16 @@
             android:name="com.google.android.geo.API_KEY"
             android:value="${MAPS_API_KEY}" />
 
+        <!-- Pantalla privada: solo se abre tras iniciar sesión (no exportada, sesión 5) -->
         <activity
             android:name=".MainActivity"
-            android:exported="true">
+            android:exported="false" />
+
+        <!-- Actividad de inicio: acceso y registro (sesión 5, Código 7) -->
+        <activity
+            android:name=".view.AuthActivity"
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 

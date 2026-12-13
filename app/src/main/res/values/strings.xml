@@ -21,6 +21,44 @@
 
     <string name="marcador_eps_linares">Escuela Politécnica Superior de Linares</string>
 
+    <!-- Pantalla de acceso (sesión 5) -->
+    <string name="subtitulo_acceder">Inicia sesión para pedir o conducir un taxi</string>
+    <string name="subtitulo_registro">Crea tu cuenta en menos de un minuto</string>
+    <string name="nombre">Nombre</string>
+    <string name="email">Correo electrónico</string>
+    <string name="password">Contraseña</string>
+    <string name="confirmar_password">Confirmar contraseña</string>
+    <string name="registrar">Crear cuenta</string>
+    <string name="acceder">Iniciar sesión</string>
+    <string name="recuperar">¿Has olvidado la contraseña?</string>
+    <string name="rol_pregunta">¿Cómo vas a usar Taxígueme?</string>
+    <string name="rol_pasajero">Pasajero</string>
+    <string name="rol_taxista">Taxista</string>
+    <string name="matricula">Matrícula del taxi</string>
+    <string name="matricula_ayuda">Formato 1234 BCD</string>
+    <string name="cerrar_sesion">Cerrar sesión</string>
+    <string name="saludo">Hola, %1$s</string>
+    <string name="saludo_rol">Has entrado como %1$s</string>
+
+    <!-- Mensajes de acceso -->
+    <string name="email_invalido">Introduce un correo válido</string>
+    <string name="password_corto">La contraseña debe tener al menos 6 caracteres</string>
+    <string name="error_password_vacia">Introduce tu contraseña</string>
+    <string name="error_passwords_distintas">Las contraseñas no coinciden</string>
+    <string name="error_nombre">Escribe tu nombre</string>
+    <string name="error_rol">Elige si eres pasajero o taxista</string>
+    <string name="error_matricula">Matrícula no válida (ejemplo: 1234 BCD)</string>
+    <string name="error_autenticacion">No se pudo completar el acceso</string>
+    <string name="error_credenciales">Correo o contraseña incorrectos</string>
+    <string name="error_email_en_uso">Ya existe una cuenta con ese correo</string>
+    <string name="error_demasiados_intentos">Demasiados intentos. Espera unos minutos.</string>
+    <string name="error_sin_conexion">Sin conexión a Internet. Revisa la red e inténtalo de nuevo.</string>
+    <string name="error_crear_perfil">No se pudo guardar tu perfil. Inténtalo de nuevo.</string>
+    <string name="error_perfil_no_encontrado">No se encontró el perfil de esta cuenta</string>
+    <string name="error_sesion_caducada">Tu sesión ha caducado. Vuelve a iniciar sesión.</string>
+    <string name="recuperacion_enviada">Si el correo tiene cuenta, recibirás un enlace para cambiar la contraseña</string>
+    <string name="error_recuperacion">No se pudo enviar el correo de recuperación</string>
+
     <!-- Accesibilidad: descripciones para lectores de pantalla (TalkBack) -->
     <string name="cd_logo">Logotipo de Taxígueme</string>
 </resources>

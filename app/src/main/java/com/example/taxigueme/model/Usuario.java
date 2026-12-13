@@ -20,6 +20,8 @@ public class Usuario {
     private String nombre;
     private String email;
     private Rol rol;
+    /** Solo para taxistas: matrícula del vehículo que verá el pasajero. */
+    private String matricula;
     /** Token de Firebase Cloud Messaging para enviarle notificaciones (commit 17). */
     private String fcmToken;
     @ServerTimestamp
@@ -47,6 +49,8 @@ public class Usuario {
     public void setEmail(String email) { this.email = email; }
     public Rol getRol() { return rol; }
     public void setRol(Rol rol) { this.rol = rol; }
+    public String getMatricula() { return matricula; }
+    public void setMatricula(String matricula) { this.matricula = matricula; }
     public String getFcmToken() { return fcmToken; }
     public void setFcmToken(String fcmToken) { this.fcmToken = fcmToken; }
     public Date getCreado() { return creado; }

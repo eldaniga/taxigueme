@@ -43,6 +43,10 @@ dependencies {
     implementation(libs.activity)
     implementation(libs.constraintlayout)
 
+    // MVVM: ViewModel (sobrevive a giros de pantalla) y LiveData (datos observables)
+    implementation(libs.lifecycle.viewmodel)
+    implementation(libs.lifecycle.livedata)
+
     // Firebase (sesiones 5 y 6): la BoM coordina las versiones de cada SDK
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.auth)       // Registro e inicio de sesión
