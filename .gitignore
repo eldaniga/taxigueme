@@ -1,15 +1,23 @@
+# Gradle y compilación
 *.iml
 .gradle
-/local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
-.DS_Store
 /build
 /captures
 .externalNativeBuild
 .cxx
+.kotlin
+
+# Configuración local del IDE (cada equipo genera la suya)
+/.idea/
+
+# Archivos locales y credenciales: nunca se suben al repositorio
 local.properties
+secrets.properties
+google-services.json
+
+# Material de clase (no forma parte del código de la app)
+/documentacion/
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
