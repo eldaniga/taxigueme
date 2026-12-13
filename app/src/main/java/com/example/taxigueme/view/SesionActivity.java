@@ -77,7 +77,10 @@ public abstract class SesionActivity extends AppCompatActivity {
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         int id = item.getItemId();
-        if (id == R.id.menu_ayuda) {
+        if (id == R.id.menu_historial) {
+            startActivity(new Intent(this, HistorialActivity.class));
+            return true;
+        } else if (id == R.id.menu_ayuda) {
             startActivity(new Intent(this, AyudaActivity.class));
             return true;
         } else if (id == R.id.menu_cerrar_sesion) {

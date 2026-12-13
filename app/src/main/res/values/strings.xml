@@ -159,6 +159,22 @@
     <string name="rechazar">Rechazar</string>
     <string name="oferta_no_disponible">La oferta ya no está disponible</string>
 
+    <!-- Historial (característica 10) -->
+    <string name="menu_historial">Historial de viajes</string>
+    <string name="historial_vacio">Aún no tienes viajes terminados</string>
+    <string name="historial_copia_local">Sin conexión: mostrando la copia guardada en el móvil</string>
+    <string name="fecha_desconocida">Fecha pendiente</string>
+    <string name="estado_hist_finalizado">Finalizado</string>
+    <string name="estado_hist_cancelado">Cancelado</string>
+    <string name="estado_hist_sin_taxis">Sin taxis</string>
+    <string name="con_taxista">Con %1$s · %2$s</string>
+    <string name="con_pasajero">Pasajero: %1$s</string>
+    <plurals name="resumen_historial">
+        <item quantity="one">%1$d viaje · %2$s · %3$s</item>
+        <item quantity="many">%1$d viajes · %2$s · %3$s</item>
+        <item quantity="other">%1$d viajes · %2$s · %3$s</item>
+    </plurals>
+
     <!-- Notificaciones (característica 5) -->
     <string name="canal_viajes">Viajes</string>
     <string name="canal_viajes_descripcion">Ofertas de viaje y avisos sobre tu taxi</string>

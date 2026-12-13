@@ -79,6 +79,9 @@
         <activity
             android:name=".view.ViajeActivity"
             android:exported="false" />
+        <activity
+            android:name=".view.HistorialActivity"
+            android:exported="false" />
     </application>
 
 </manifest>

@@ -1,5 +1,6 @@
 package com.example.taxigueme.repository;
 
+import com.example.taxigueme.R;
 import com.example.taxigueme.model.EstadoViaje;
 import com.example.taxigueme.model.Usuario;
 import com.example.taxigueme.model.Viaje;
@@ -11,6 +12,7 @@ import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.FirebaseFirestoreException;
+import com.google.firebase.firestore.Query;
 
 import java.util.Arrays;
 import java.util.Date;
@@ -27,6 +29,10 @@ public class ViajeRepository {
     /** Estados en los que un viaje sigue "vivo" (no ha pasado al historial). */
     public static final List<String> ESTADOS_ACTIVOS = Arrays.asList(
             EstadoViaje.SOLICITADO.name(), EstadoViaje.ACEPTADO.name(), EstadoViaje.EN_CURSO.name());
+
+    /** Estados de los viajes que pasan al historial. */
+    public static final List<String> ESTADOS_FINALES = Arrays.asList(
+            EstadoViaje.FINALIZADO.name(), EstadoViaje.CANCELADO.name(), EstadoViaje.SIN_TAXIS.name());
 
     private final FirebaseFirestore db;
     private final CollectionReference viajes;
@@ -64,6 +70,18 @@ public class ViajeRepository {
                 .whereEqualTo("pasajeroId", pasajeroId)
                 .whereIn("estado", ESTADOS_ACTIVOS)
                 .limit(1), Viaje.class, 0);
+    }
+
+    /**
+     * Característica 10: viajes terminados del usuario, del más reciente al más
+     * antiguo. Necesita un índice compuesto (está en firestore.indexes.json).
+     */
+    public ConsultaLiveData<Viaje> escucharHistorial(String uid, boolean comoTaxista) {
+        return new ConsultaLiveData<>(viajes
+                .whereEqualTo(comoTaxista ? "taxistaId" : "pasajeroId", uid)
+                .whereIn("estado", ESTADOS_FINALES)
+                .orderBy("creado", Query.Direction.DESCENDING)
+                .limit(50), Viaje.class, R.string.historial_vacio);
     }
 
     /** Oferta pendiente para un taxista: viaje SOLICITADO que el servidor le está ofreciendo. */
