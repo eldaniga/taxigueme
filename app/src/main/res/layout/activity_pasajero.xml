@@ -60,6 +60,7 @@
             android:orientation="vertical"
             android:padding="@dimen/espacio_m">
 
+            <!-- Taxis libres cercanos (commit 11) -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -90,6 +91,166 @@
                     android:contentDescription="@string/cargando"
                     android:indeterminate="true"
                     app:indicatorSize="20dp" />
+            </LinearLayout>
+
+            <com.google.android.material.divider.MaterialDivider
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginVertical="@dimen/espacio_m" />
+
+            <!-- Si ya hay un viaje en marcha, en lugar de la solicitud se ofrece volver a él -->
+            <LinearLayout
+                android:id="@+id/viajeActivoPanel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/tienes_viaje_activo"
+                    android:textAppearance="?attr/textAppearanceTitleMedium" />
+
+                <Button
+                    android:id="@+id/verViajeButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/ver_viaje" />
+            </LinearLayout>
+
+            <!-- Solicitud de viaje (característica 3) -->
+            <LinearLayout
+                android:id="@+id/solicitudPanel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:animateLayoutChanges="true"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/toca_mapa_para"
+                    android:textAppearance="?attr/textAppearanceLabelLarge"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
+
+                <com.google.android.material.button.MaterialButtonToggleGroup
+                    android:id="@+id/modoPuntoGrupo"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/espacio_xs"
+                    app:checkedButton="@id/modoDestinoButton"
+                    app:selectionRequired="true"
+                    app:singleSelection="true">
+
+                    <Button
+                        android:id="@+id/modoOrigenButton"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:minHeight="@dimen/tamano_tactil_min"
+                        android:text="@string/origen" />
+
+                    <Button
+                        android:id="@+id/modoDestinoButton"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:minHeight="@dimen/tamano_tactil_min"
+                        android:text="@string/destino" />
+                </com.google.android.material.button.MaterialButtonToggleGroup>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/espacio_s"
+                    android:gravity="center_vertical"
+                    android:minHeight="@dimen/tamano_tactil_min"
+                    android:orientation="horizontal">
+
+                    <View
+                        android:layout_width="12dp"
+                        android:layout_height="12dp"
+                        android:background="@drawable/circulo"
+                        android:backgroundTint="@color/estado_libre" />
+
+                    <TextView
+                        android:id="@+id/origenTextView"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/espacio_m"
+                        android:layout_weight="1"
+                        android:text="@string/origen_mi_posicion"
+                        android:textAppearance="?attr/textAppearanceBodyLarge" />
+
+                    <Button
+                        android:id="@+id/usarMiPosicionButton"
+                        style="@style/Widget.Taxigueme.Button.Text"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/usar_mi_posicion"
+                        android:visibility="gone" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:minHeight="@dimen/tamano_tactil_min"
+                    android:orientation="horizontal">
+
+                    <View
+                        android:layout_width="12dp"
+                        android:layout_height="12dp"
+                        android:background="@drawable/circulo"
+                        android:backgroundTint="@color/estado_ocupado" />
+
+                    <TextView
+                        android:id="@+id/destinoTextView"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/espacio_m"
+                        android:layout_weight="1"
+                        android:text="@string/destino_sin_elegir"
+                        android:textAppearance="?attr/textAppearanceBodyLarge" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/resumenTextView"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/espacio_xs"
+                    android:accessibilityLiveRegion="polite"
+                    android:textAppearance="?attr/textAppearanceTitleMedium"
+                    android:visibility="gone" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/espacio_s"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/limpiarButton"
+                        style="@style/Widget.Taxigueme.Button.Text"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/limpiar" />
+
+                    <Button
+                        android:id="@+id/pedirTaxiButton"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/espacio_s"
+                        android:layout_weight="1"
+                        android:enabled="false"
+                        android:text="@string/pedir_taxi" />
+                </LinearLayout>
             </LinearLayout>
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>

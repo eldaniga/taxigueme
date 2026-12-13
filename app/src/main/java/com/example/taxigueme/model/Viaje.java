@@ -37,6 +37,7 @@ public class Viaje {
     /** Taxista que aceptó el viaje. */
     private String taxistaId;
     private String taxistaNombre;
+    private String taxistaMatricula;
 
     @ServerTimestamp
     private Date creado;
@@ -110,6 +111,8 @@ public class Viaje {
     public void setTaxistaId(String taxistaId) { this.taxistaId = taxistaId; }
     public String getTaxistaNombre() { return taxistaNombre; }
     public void setTaxistaNombre(String taxistaNombre) { this.taxistaNombre = taxistaNombre; }
+    public String getTaxistaMatricula() { return taxistaMatricula; }
+    public void setTaxistaMatricula(String taxistaMatricula) { this.taxistaMatricula = taxistaMatricula; }
     public Date getCreado() { return creado; }
     public void setCreado(Date creado) { this.creado = creado; }
     public Date getAceptado() { return aceptado; }

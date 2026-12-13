@@ -53,6 +53,9 @@
         <activity
             android:name=".view.AyudaActivity"
             android:exported="false" />
+        <activity
+            android:name=".view.ViajeActivity"
+            android:exported="false" />
     </application>
 
 </manifest>

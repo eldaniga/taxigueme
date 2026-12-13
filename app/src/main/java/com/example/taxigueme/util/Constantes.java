@@ -22,6 +22,8 @@ public final class Constantes {
     public static final int SEGUNDOS_PARA_ACEPTAR = 20;
     /** Radio en el que se muestran al pasajero los taxis libres. */
     public static final double RADIO_TAXIS_CERCANOS_M = 5_000;
+    /** Distancia mínima entre origen y destino para pedir un taxi. */
+    public static final double DISTANCIA_MIN_VIAJE_M = 100;
     /** Velocidad media urbana usada para estimar el tiempo de llegada (km/h). */
     public static final double VELOCIDAD_MEDIA_KMH = 25;
 }

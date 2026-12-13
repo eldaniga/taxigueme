@@ -95,6 +95,39 @@
         <item quantity="other">%1$d taxis libres · el más cercano a %2$s (≈%3$d min)</item>
     </plurals>
 
+    <!-- Solicitud de viaje (característica 3) -->
+    <string name="toca_mapa_para">Toca el mapa para fijar el</string>
+    <string name="origen">Origen</string>
+    <string name="destino">Destino</string>
+    <string name="origen_mi_posicion">Recogida en tu posición</string>
+    <string name="origen_esperando_gps">Esperando tu posición…</string>
+    <string name="origen_elegido">Recogida en el punto marcado</string>
+    <string name="usar_mi_posicion">Mi posición</string>
+    <string name="destino_sin_elegir">Toca el mapa para elegir el destino</string>
+    <string name="destino_elegido">Destino marcado en el mapa</string>
+    <string name="resumen_viaje">%1$s · %2$s (estimado)</string>
+    <string name="limpiar">Limpiar</string>
+    <string name="pedir_taxi">Pedir taxi</string>
+    <string name="error_sin_origen">Aún no tenemos tu posición. Espera al GPS o marca el origen.</string>
+    <string name="error_sin_destino">Toca el mapa para elegir el destino</string>
+    <string name="error_viaje_corto">El destino está demasiado cerca del origen</string>
+    <string name="tienes_viaje_activo">Tienes un viaje en marcha</string>
+    <string name="ver_viaje">Ver viaje</string>
+
+    <!-- Pantalla del viaje -->
+    <string name="titulo_viaje">Tu viaje</string>
+    <string name="buscando_taxi">Buscando taxi…</string>
+    <string name="buscando_taxi_detalle">Estamos buscando el taxi libre más cercano</string>
+    <string name="ofreciendo_a_taxista">Se lo hemos ofrecido al taxi más cercano. Esperando respuesta…</string>
+    <string name="sin_taxis_titulo">No hay taxis disponibles</string>
+    <string name="sin_taxis_detalle">Ningún taxi cercano ha podido aceptar el viaje. Inténtalo de nuevo en unos minutos.</string>
+    <string name="viaje_cancelado">Viaje cancelado</string>
+    <string name="cancelar_viaje">Cancelar viaje</string>
+    <string name="confirmar_cancelar_viaje">¿Seguro que quieres cancelar el viaje?</string>
+    <string name="viaje_no_encontrado">Viaje no disponible</string>
+    <string name="viaje_no_encontrado_detalle">No se pudo registrar o ya no existe. Vuelve e inténtalo de nuevo.</string>
+    <string name="no">No</string>
+
     <!-- GPS (sesión 7) -->
     <string name="aviso_sin_permiso">Necesitamos tu ubicación precisa para mostrarte en el mapa</string>
     <string name="conceder_permiso">Permitir</string>

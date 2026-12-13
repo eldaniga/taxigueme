@@ -89,6 +89,45 @@ service cloud.firestore {
             || ubicacionValida(request.resource.data.ubicacion));
     }
 
+    // --------------------------------------------------------------- viajes
+    // Documento compartido por pasajero, taxista y servidor: viajes/{id}.
+    match /viajes/{id} {
+      // Solo lo ven el pasajero, el taxista asignado y el taxista al que se ofrece.
+      allow read: if autenticado() && (
+        resource.data.pasajeroId == request.auth.uid
+        || resource.data.get('taxistaId', null) == request.auth.uid
+        || resource.data.get('taxistaOfrecidoId', null) == request.auth.uid);
+
+      // Crear: solo un PASAJERO, para sí mismo, en estado SOLICITADO y sin taxi.
+      allow create: if autenticado() && rol() == 'PASAJERO'
+        && request.resource.data.keys().hasOnly(camposViaje())
+        && request.resource.data.pasajeroId == request.auth.uid
+        && request.resource.data.estado == 'SOLICITADO'
+        && request.resource.data.get('taxistaId', null) == null
+        && request.resource.data.get('taxistaOfrecidoId', null) == null
+        && request.resource.data.get('taxistasDescartados', []).size() == 0
+        && ubicacionValida(request.resource.data.origen)
+        && ubicacionValida(request.resource.data.destino)
+        && request.resource.data.precioEstimado is number
+        && request.resource.data.precioEstimado >= 0;
+
+      // El pasajero puede cancelar antes de que empiece el trayecto.
+      allow update: if autenticado()
+        && resource.data.pasajeroId == request.auth.uid
+        && resource.data.estado in ['SOLICITADO', 'ACEPTADO']
+        && request.resource.data.estado == 'CANCELADO'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estado']);
+
+      allow delete: if false;
+    }
+
+    function camposViaje() {
+      return ['pasajeroId', 'pasajeroNombre', 'origen', 'destino', 'distanciaMetros',
+              'precioEstimado', 'estado', 'taxistaOfrecidoId', 'ofertaExpira',
+              'taxistasDescartados', 'taxistaId', 'taxistaNombre', 'taxistaMatricula',
+              'creado', 'aceptado', 'iniciado', 'finalizado'];
+    }
+
     // Cualquier otra ruta queda cerrada por defecto.
   }
 }
