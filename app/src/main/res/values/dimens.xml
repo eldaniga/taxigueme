@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Medidas comunes. Usar siempre estas referencias en los layouts en lugar de
+    números sueltos hace que todas las pantallas tengan márgenes coherentes.
+    Escala de espaciado de 4 dp, como recomienda Material Design.
+-->
+<resources>
+    <dimen name="espacio_xs">4dp</dimen>
+    <dimen name="espacio_s">8dp</dimen>
+    <dimen name="espacio_m">16dp</dimen>
+    <dimen name="espacio_l">24dp</dimen>
+    <dimen name="espacio_xl">32dp</dimen>
+
+    <!-- Margen lateral de las pantallas (S1/S5 usan padding de 24dp) -->
+    <dimen name="margen_pantalla">24dp</dimen>
+    <!-- Ancho máximo de los formularios en tablet / horizontal -->
+    <dimen name="ancho_max_formulario">480dp</dimen>
+
+    <!-- Accesibilidad: tamaño mínimo de cualquier elemento táctil -->
+    <dimen name="tamano_tactil_min">48dp</dimen>
+    <dimen name="alto_boton">56dp</dimen>
+
+    <dimen name="radio_esquina">12dp</dimen>
+    <dimen name="radio_esquina_grande">28dp</dimen>
+    <dimen name="icono_grande">96dp</dimen>
+</resources>

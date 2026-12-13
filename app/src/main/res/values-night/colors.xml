@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Paleta de Taxígueme (Material 3, tema OSCURO).
+    Mismos nombres que values/colors.xml: el tema no cambia, solo los valores.
+    Los colores de marca y de estado se heredan de values/colors.xml.
+-->
+<resources>
+    <color name="md_primary">#F0C048</color>
+    <color name="md_on_primary">#3D2E00</color>
+    <color name="md_primary_container">#584400</color>
+    <color name="md_on_primary_container">#FFDF93</color>
+
+    <color name="md_secondary">#D6C4A0</color>
+    <color name="md_on_secondary">#392F15</color>
+    <color name="md_secondary_container">#51462A</color>
+    <color name="md_on_secondary_container">#F3E0BB</color>
+
+    <color name="md_tertiary">#AECFB2</color>
+    <color name="md_on_tertiary">#1A3722</color>
+    <color name="md_tertiary_container">#314E37</color>
+    <color name="md_on_tertiary_container">#CAEBCD</color>
+
+    <color name="md_error">#FFB4AB</color>
+    <color name="md_on_error">#690005</color>
+    <color name="md_error_container">#93000A</color>
+    <color name="md_on_error_container">#FFDAD6</color>
+
+    <color name="md_background">#17130B</color>
+    <color name="md_on_background">#EBE1D4</color>
+    <color name="md_surface">#17130B</color>
+    <color name="md_on_surface">#EBE1D4</color>
+    <color name="md_surface_variant">#4D4639</color>
+    <color name="md_on_surface_variant">#D0C5B4</color>
+    <color name="md_surface_container">#241F17</color>
+    <color name="md_outline">#999080</color>
+    <color name="md_outline_variant">#4D4639</color>
+</resources>

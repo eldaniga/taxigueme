@@ -1,5 +1,53 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    Paleta de Taxígueme (Material 3, tema CLARO).
+    Generada a partir del color semilla "amarillo taxi" (#FFC107). Cada color tiene
+    su pareja "on" (color del texto/icono que va encima) con contraste suficiente
+    para cumplir las pautas de accesibilidad (WCAG AA).
+    La versión oscura está en values-night/colors.xml con los MISMOS nombres:
+    Android elige una u otra automáticamente según el modo del sistema.
+-->
 <resources>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
+    <!-- Color principal: botones, barra superior, elementos destacados -->
+    <color name="md_primary">#745B00</color>
+    <color name="md_on_primary">#FFFFFF</color>
+    <color name="md_primary_container">#FFDF93</color>
+    <color name="md_on_primary_container">#241A00</color>
+
+    <!-- Color secundario: chips, elementos de apoyo -->
+    <color name="md_secondary">#6A5D3F</color>
+    <color name="md_on_secondary">#FFFFFF</color>
+    <color name="md_secondary_container">#F3E0BB</color>
+    <color name="md_on_secondary_container">#231A04</color>
+
+    <!-- Color terciario (verde): estados positivos, "en servicio" -->
+    <color name="md_tertiary">#48664E</color>
+    <color name="md_on_tertiary">#FFFFFF</color>
+    <color name="md_tertiary_container">#CAEBCD</color>
+    <color name="md_on_tertiary_container">#05210F</color>
+
+    <!-- Errores -->
+    <color name="md_error">#BA1A1A</color>
+    <color name="md_on_error">#FFFFFF</color>
+    <color name="md_error_container">#FFDAD6</color>
+    <color name="md_on_error_container">#410002</color>
+
+    <!-- Fondos y superficies -->
+    <color name="md_background">#FFF8F1</color>
+    <color name="md_on_background">#1F1B13</color>
+    <color name="md_surface">#FFF8F1</color>
+    <color name="md_on_surface">#1F1B13</color>
+    <color name="md_surface_variant">#EDE1CF</color>
+    <color name="md_on_surface_variant">#4D4639</color>
+    <color name="md_surface_container">#F6ECDF</color>
+    <color name="md_outline">#7F7667</color>
+    <color name="md_outline_variant">#D0C5B4</color>
+
+    <!-- Colores de marca y de estado (iguales en claro y oscuro) -->
+    <color name="taxi_amarillo">#FFC107</color>
+    <color name="taxi_negro">#1F1B13</color>
+    <color name="estado_libre">#2E7D32</color>
+    <color name="estado_ocupado">#C62828</color>
+    <color name="estado_fuera_servicio">#757575</color>
+    <color name="ruta_viaje">#1565C0</color>
 </resources>

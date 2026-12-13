@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Estilos reutilizables. El tema (themes.xml) los aplica por defecto a todos los
+    botones, campos de texto y barras, de modo que los layouts no repiten atributos.
+-->
+<resources>
+    <!-- Botón principal (relleno). Alto de 56dp: fácil de pulsar. -->
+    <style name="Widget.Taxigueme.Button" parent="Widget.Material3.Button">
+        <item name="android:minHeight">@dimen/alto_boton</item>
+        <item name="cornerRadius">@dimen/radio_esquina</item>
+        <item name="android:textAppearance">?attr/textAppearanceLabelLarge</item>
+    </style>
+
+    <!-- Botón secundario (solo borde) -->
+    <style name="Widget.Taxigueme.Button.Outlined" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:minHeight">@dimen/alto_boton</item>
+        <item name="cornerRadius">@dimen/radio_esquina</item>
+    </style>
+
+    <!-- Botón de texto (acciones poco importantes, p. ej. "¿Olvidaste la contraseña?") -->
+    <style name="Widget.Taxigueme.Button.Text" parent="Widget.Material3.Button.TextButton">
+        <item name="android:minHeight">@dimen/tamano_tactil_min</item>
+    </style>
+
+    <!-- Campo de texto con borde; envuelve un EditText como los de las sesiones 1 y 5 -->
+    <style name="Widget.Taxigueme.TextInputLayout" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxCornerRadiusTopStart">@dimen/radio_esquina</item>
+        <item name="boxCornerRadiusTopEnd">@dimen/radio_esquina</item>
+        <item name="boxCornerRadiusBottomStart">@dimen/radio_esquina</item>
+        <item name="boxCornerRadiusBottomEnd">@dimen/radio_esquina</item>
+    </style>
+
+    <!-- Barra superior de cada pantalla -->
+    <style name="Widget.Taxigueme.Toolbar" parent="Widget.Material3.Toolbar.Surface">
+        <item name="titleTextAppearance">?attr/textAppearanceTitleLarge</item>
+    </style>
+
+    <!-- Textos -->
+    <style name="TextAppearance.Taxigueme.Titulo" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="TextAppearance.Taxigueme.Subtitulo" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+    </style>
+</resources>
