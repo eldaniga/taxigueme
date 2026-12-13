@@ -11,6 +11,9 @@ constraintlayout = "2.2.2"
 # 34.x es la última serie que admite minSdk 23 (la 35 exige API 24).
 firebaseBom = "34.19.0"
 googleServices = "4.6.0"
+# Google Maps (sesión 8). 19.x es la última serie que admite minSdk 23 (la 20 exige API 24).
+playServicesMaps = "19.2.0"
+secretsPlugin = "2.0.1"
 
 [libraries]
 junit = { group = "junit", name = "junit", version.ref = "junit" }
@@ -28,6 +31,10 @@ firebase-firestore = { group = "com.google.firebase", name = "firebase-firestore
 firebase-analytics = { group = "com.google.firebase", name = "firebase-analytics" }
 firebase-messaging = { group = "com.google.firebase", name = "firebase-messaging" }
 
+# Google Maps SDK for Android (sesión 8)
+play-services-maps = { group = "com.google.android.gms", name = "play-services-maps", version.ref = "playServicesMaps" }
+
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 google-services = { id = "com.google.gms.google-services", version.ref = "googleServices" }
+secrets = { id = "com.google.android.libraries.mapsplatform.secrets-gradle-plugin", version.ref = "secretsPlugin" }

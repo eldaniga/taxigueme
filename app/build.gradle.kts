@@ -2,6 +2,8 @@ plugins {
     alias(libs.plugins.android.application)
     // Lee app/google-services.json y conecta la app con el proyecto Firebase
     alias(libs.plugins.google.services)
+    // Lee MAPS_API_KEY de secrets.properties y la pone en el manifiesto
+    alias(libs.plugins.secrets)
 }
 
 android {
@@ -48,7 +50,17 @@ dependencies {
     implementation(libs.firebase.analytics)  // Eventos de uso (sin datos personales)
     implementation(libs.firebase.messaging)  // Notificaciones push (FCM)
 
+    // Google Maps (sesión 8): SupportMapFragment, marcadores y polilíneas
+    implementation(libs.play.services.maps)
+
     testImplementation(libs.junit)
     androidTestImplementation(libs.ext.junit)
     androidTestImplementation(libs.espresso.core)
+}
+
+// Sesión 8: la clave real va en secrets.properties (fuera de Git). Si no existe,
+// se usa local.defaults.properties, que solo tiene un marcador para poder compilar.
+secrets {
+    propertiesFileName = "secrets.properties"
+    defaultPropertiesFileName = "local.defaults.properties"
 }

@@ -19,6 +19,8 @@
     <string name="firebase_conectado">Conectado a Firebase: %1$s</string>
     <string name="firebase_no_configurado">Firebase no está configurado</string>
 
+    <string name="marcador_eps_linares">Escuela Politécnica Superior de Linares</string>
+
     <!-- Accesibilidad: descripciones para lectores de pantalla (TalkBack) -->
     <string name="cd_logo">Logotipo de Taxígueme</string>
 </resources>

@@ -45,4 +45,13 @@
         android:textColor="?attr/colorTertiary"
         tools:text="Conectado a Firebase: taxigueme" />
 
+    <!-- Comprobación del commit 4: si la clave de Maps es correcta se ven calles;
+         si el fondo sale gris, revisar secrets.properties y la clave en Google Cloud. -->
+    <androidx.fragment.app.FragmentContainerView
+        android:id="@+id/mapaPrueba"
+        android:name="com.google.android.gms.maps.SupportMapFragment"
+        android:layout_width="match_parent"
+        android:layout_height="200dp"
+        android:layout_marginTop="@dimen/espacio_m" />
+
 </LinearLayout>

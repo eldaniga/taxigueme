@@ -4,11 +4,18 @@ import android.os.Bundle;
 import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.google.android.gms.maps.CameraUpdateFactory;
+import com.google.android.gms.maps.GoogleMap;
+import com.google.android.gms.maps.OnMapReadyCallback;
+import com.google.android.gms.maps.SupportMapFragment;
+import com.google.android.gms.maps.model.LatLng;
+import com.google.android.gms.maps.model.MarkerOptions;
 import com.google.firebase.FirebaseApp;
 import com.google.firebase.analytics.FirebaseAnalytics;
 
@@ -16,7 +23,10 @@ import com.google.firebase.analytics.FirebaseAnalytics;
  * Pantalla provisional. En el commit 7 se sustituye por la pantalla de arranque
  * que decide, según el rol del usuario, si abrir la interfaz de pasajero o de taxista.
  */
-public class MainActivity extends AppCompatActivity {
+public class MainActivity extends AppCompatActivity implements OnMapReadyCallback {
+
+    /** Escuela Politécnica Superior de Linares: punto de referencia del mapa de prueba. */
+    private static final LatLng EPS_LINARES = new LatLng(38.0937, -3.6363);
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -29,6 +39,19 @@ public class MainActivity extends AppCompatActivity {
             return insets;
         });
         mostrarEstadoFirebase();
+
+        // Sesión 8: el mapa no está listo al crear la actividad; llega en onMapReady.
+        SupportMapFragment fragment = (SupportMapFragment)
+                getSupportFragmentManager().findFragmentById(R.id.mapaPrueba);
+        if (fragment != null) fragment.getMapAsync(this);
+    }
+
+    /** Comprobación del commit 4: un marcador fijo para verificar la clave de Maps. */
+    @Override
+    public void onMapReady(@NonNull GoogleMap mapa) {
+        mapa.addMarker(new MarkerOptions().position(EPS_LINARES)
+                .title(getString(R.string.marcador_eps_linares)));
+        mapa.moveCamera(CameraUpdateFactory.newLatLngZoom(EPS_LINARES, 15f));
     }
 
     /**
