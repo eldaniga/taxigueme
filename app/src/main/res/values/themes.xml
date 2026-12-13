@@ -41,6 +41,16 @@
         <item name="materialButtonStyle">@style/Widget.Taxigueme.Button</item>
         <item name="textInputStyle">@style/Widget.Taxigueme.TextInputLayout</item>
         <item name="toolbarStyle">@style/Widget.Taxigueme.Toolbar</item>
+
+        <!-- Animación al abrir y cerrar pantallas -->
+        <item name="android:windowAnimationStyle">@style/Animaciones.Taxigueme</item>
+    </style>
+
+    <style name="Animaciones.Taxigueme" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/abrir_entrar</item>
+        <item name="android:activityOpenExitAnimation">@anim/abrir_salir</item>
+        <item name="android:activityCloseEnterAnimation">@anim/cerrar_entrar</item>
+        <item name="android:activityCloseExitAnimation">@anim/cerrar_salir</item>
     </style>
 
     <style name="Theme.Taxigueme" parent="Base.Theme.Taxigueme" />

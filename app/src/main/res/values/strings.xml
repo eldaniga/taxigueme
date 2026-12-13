@@ -86,6 +86,10 @@
 2. Cuando te ofrezcan un viaje tendrás unos segundos para aceptarlo o rechazarlo.
 3. Al recoger al pasajero pulsa «Iniciar viaje» y, al llegar, «Finalizar».
 4. Desactiva «En servicio» cuando termines tu jornada.</string>
+    <string name="ayuda_titulo_general">También puedes</string>
+    <string name="ayuda_texto_general">• Consultar tus viajes anteriores en «Historial de viajes» (menú ⋮), incluso sin conexión.
+• Recibir avisos aunque la app esté en segundo plano: ofertas de viaje si eres taxista y la confirmación de tu taxi si eres pasajero.
+• Seguir usando la app sin cobertura: verás un aviso y tus acciones se enviarán al recuperar la red.</string>
 
     <!-- Taxis cercanos (característica 2) -->
     <string name="buscando_taxis">Buscando taxis libres cerca…</string>
@@ -186,7 +190,6 @@
     <string name="gps_desactivado">La ubicación del móvil está desactivada</string>
     <string name="activar_gps">Activar</string>
     <string name="esperando_gps">Buscando tu posición…</string>
-    <string name="tu_posicion">Tu posición: %1$s</string>
     <string name="posicion_actual">Tu posición</string>
 
     <!-- Accesibilidad: descripciones para lectores de pantalla (TalkBack) -->

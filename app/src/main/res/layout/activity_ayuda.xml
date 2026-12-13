@@ -52,6 +52,21 @@
                 android:lineSpacingExtra="4dp"
                 android:text="@string/ayuda_texto_taxista"
                 android:textAppearance="?attr/textAppearanceBodyMedium" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/espacio_l"
+                android:text="@string/ayuda_titulo_general"
+                android:textAppearance="?attr/textAppearanceTitleMedium" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/espacio_s"
+                android:lineSpacingExtra="4dp"
+                android:text="@string/ayuda_texto_general"
+                android:textAppearance="?attr/textAppearanceBodyMedium" />
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

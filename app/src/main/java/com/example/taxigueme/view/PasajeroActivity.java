@@ -141,6 +141,8 @@ public class PasajeroActivity extends UbicacionActivity implements OnMapReadyCal
     public void onMapReady(@NonNull GoogleMap googleMap) {
         mapa = googleMap;
         Mapas.configurar(this, mapa);
+        // Hueco inferior para que el botón de centrar no tape los controles de zoom
+        mapa.setPadding(0, 0, 0, Math.round(88 * getResources().getDisplayMetrics().density));
         if (!camaraCentrada) {
             mapa.moveCamera(CameraUpdateFactory.newLatLngZoom(Mapas.POSICION_INICIAL, Mapas.ZOOM_CIUDAD));
         }

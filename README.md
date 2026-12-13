@@ -40,15 +40,87 @@ Al abrir Taxígueme se comprueba si existe una sesión activa:
 - Señal periódica de conexión para evitar que el taxi parezca desconectado.
 - El taxi se pone fuera de servicio al cerrar sesión si estaba libre.
 
+- Oferta de viaje con cuenta atrás de 20 s para aceptar o rechazar.
+- Al aceptar, se abre la pantalla del viaje automáticamente.
+
 ### Pantalla de viaje
 
 Muestra el origen, destino, ruta recta, distancia, precio estimado y estado del
-documento `viajes/{id}`. El pasajero puede ver estados como búsqueda, sin taxis,
-cancelado y cancelación pendiente.
+documento `viajes/{id}`, con una barra de pasos (solicitado → aceptado → en curso
+→ finalizado). Es la misma pantalla para los dos roles:
 
-> Estado actual: el backend está preparado para ofrecer viajes a los taxis,
-> pero la interfaz taxista todavía no incluye el flujo completo de aceptar,
-> rechazar, iniciar y finalizar desde la pantalla de viaje.
+- Pasajero: búsqueda de taxi, taxi asignado (nombre y matrícula), seguimiento
+  en vivo con distancia y minutos estimados, cancelación y resumen final.
+- Taxista: «He recogido al pasajero» (EN_CURSO) y «Finalizar viaje»
+  (FINALIZADO). Mientras atiende el viaje sigue publicando su posición.
+
+### Historial
+
+- Viajes terminados (finalizados, cancelados o sin taxis) desde Firestore.
+- Resumen de viajes, kilómetros e importe estimado.
+- Copia local en SQLite para consultarlo sin conexión.
+- Al tocar un viaje se abre su recorrido en el mapa.
+
+### Notificaciones push
+
+- Al taxista, cuando se le ofrece un viaje.
+- Al pasajero, cuando un taxista acepta, o si no hay taxis disponibles.
+- Al taxista, si el pasajero cancela un viaje ya aceptado.
+
+Llegan aunque la app esté en segundo plano; al tocarlas se abre la pantalla
+correspondiente.
+
+### Sin conexión
+
+- Aviso «Sin conexión» en todas las pantallas principales.
+- Caché local de Firestore: se siguen viendo los últimos datos.
+- Una solicitud hecha sin red queda «pendiente de enviar» y se envía sola al
+  recuperar la conexión.
+- Las acciones que necesitan al servidor (entrar en servicio, aceptar una
+  oferta) avisan en lugar de quedarse cargando.
+
+### Diseño y accesibilidad
+
+- Material 3 con tema claro y oscuro (también el mapa).
+- Diseño adaptativo: en horizontal o tablet, mapa a la izquierda y panel a la
+  derecha (`layout-land`).
+- Elementos táctiles de al menos 48 dp, descripciones para TalkBack y avisos
+  que se anuncian solos (`accessibilityLiveRegion`).
+- Animaciones de transición, marcadores que se desplazan suavemente y barra
+  de pasos animada.
+
+## Arquitectura
+
+Patrón **MVVM** (Modelo – Vista – ViewModel) con separación en paquetes:
+
+```text
+ Vista (Activity + XML)  ──observa──▶  ViewModel (LiveData)  ──pide──▶  Repositorio  ──▶  Firebase / GPS / SQLite
+        │                                     │                                │
+        └── solo pinta y recoge eventos       └── lógica de la pantalla        └── una fuente de datos cada uno
+                                              Modelo: Usuario, Taxi, Viaje, EstadoViaje, Tarifa, SelectorTaxis…
+```
+
+- **Modelo** (`model/`): datos y reglas de negocio puras, probadas con JUnit
+  (máquina de estados del viaje, tarifa, criterio de asignación).
+- **Vista** (`view/`): actividades que observan LiveData; no acceden a Firebase.
+- **ViewModel** (`viewmodel/`): sobrevive a los giros de pantalla y combina
+  fuentes en tiempo real (`MediatorLiveData`, `switchMap`).
+- **Repositorios** (`repository/`): Firebase Auth, Firestore (con listeners en
+  tiempo real envueltos en `DocumentoLiveData` / `ConsultaLiveData`), GPS,
+  conexión de red y SQLite.
+
+### Relación con las sesiones de la asignatura
+
+| Sesión | Qué se reutiliza |
+| --- | --- |
+| 1. Actividades | `Intent` con extras (`viajeId`), recursos en `strings.xml` |
+| 2. Interfaces | `RadioGroup` (rol), `ListView` + `ArrayAdapter` (historial) |
+| 3. Menús | Menú de opciones: historial, ayuda y cerrar sesión |
+| 4. SQLite | `HistorialDb` con la misma estructura que `Db` |
+| 5. Firebase Auth | Registro, acceso, recuperación, sesión persistente, Analytics |
+| 6. Firestore | `users/{uid}` por UID, `set/get/update`, reglas de seguridad |
+| 7. GPS | `LocationManager`, `GPS_PROVIDER`, permisos fino y aproximado |
+| 8. Mapas | `SupportMapFragment`, marcadores, `PolylineOptions`, Secrets Gradle Plugin |
 
 ## Configuración técnica
 
@@ -78,7 +150,7 @@ app/
     util/           Constantes, formato, navegación y validación
     view/           Actividades y componentes de mapa
     viewmodel/      Estado y lógica de cada pantalla
-  src/main/res/     Layouts, textos, estilos, iconos y mapa oscuro
+  src/main/res/     Layouts (y layout-land), textos, estilos, iconos, animaciones y mapa oscuro
 functions/
   index.js          Disparadores y asignación automática
   asignacion.js     Criterio de selección de taxi
@@ -86,6 +158,8 @@ functions/
 firestore.rules     Reglas de seguridad de Firestore
 firestore.indexes.json
 firebase.json       Configuración de Firebase
+docs/
+  guia-defensa.md   Preguntas técnicas frecuentes y sus respuestas
 ```
 
 ## Datos y flujo de Firestore
@@ -97,6 +171,8 @@ firebase.json       Configuración de Firebase
   hora desde la que está libre y viaje asociado.
 - `viajes/{id}`: pasajero, origen, destino, distancia, precio, estado,
   taxista ofrecido/asignado y fechas del ciclo.
+
+En el móvil, `historial.db` (SQLite) guarda una copia del historial de cada usuario.
 
 ### Estados
 
@@ -230,9 +306,10 @@ mapa también hace falta una clave válida de Google Maps.
 
 ## Pruebas
 
-- Pruebas JVM de Android en `app/src/test`.
+- Pruebas JVM de Android en `app/src/test` (38): estados del viaje, distancias,
+  tarifa, criterio de asignación, validación de formularios e historial.
 - Pruebas instrumentadas en `app/src/androidTest`.
-- Pruebas de criterio de asignación en `functions/test`.
+- Pruebas de criterio de asignación en `functions/test` (5).
 
 Ejecutar todas las pruebas de Android:
 
