@@ -43,4 +43,54 @@
             android:contentDescription="@string/cd_centrar_mapa"
             app:srcCompat="@drawable/ic_mi_ubicacion" />
     </FrameLayout>
+
+    <!-- Panel inferior: taxis cercanos (y, desde el commit 12, la solicitud de viaje) -->
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/panelInferior"
+        style="@style/Widget.Material3.CardView.Elevated"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:cardCornerRadius="0dp">
+
+        <LinearLayout
+            android:id="@+id/panelContenido"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:animateLayoutChanges="true"
+            android:orientation="vertical"
+            android:padding="@dimen/espacio_m">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_taxi"
+                    app:tint="?attr/colorPrimary" />
+
+                <TextView
+                    android:id="@+id/taxisTextView"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/espacio_m"
+                    android:layout_weight="1"
+                    android:accessibilityLiveRegion="polite"
+                    android:text="@string/buscando_taxis"
+                    android:textAppearance="?attr/textAppearanceBodyLarge" />
+
+                <com.google.android.material.progressindicator.CircularProgressIndicator
+                    android:id="@+id/taxisProgreso"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:contentDescription="@string/cargando"
+                    android:indeterminate="true"
+                    app:indicatorSize="20dp" />
+            </LinearLayout>
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
 </LinearLayout>

@@ -1,13 +1,17 @@
 package com.example.taxigueme.view;
 
 import android.os.Bundle;
+import android.view.View;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.taxigueme.R;
+import com.example.taxigueme.model.TaxiCercano;
 import com.example.taxigueme.model.Ubicacion;
 import com.example.taxigueme.repository.GpsLiveData;
+import com.example.taxigueme.util.Constantes;
 import com.example.taxigueme.util.Recurso;
 import com.example.taxigueme.viewmodel.PasajeroViewModel;
 import com.google.android.gms.maps.CameraUpdateFactory;
@@ -17,6 +21,14 @@ import com.google.android.gms.maps.SupportMapFragment;
 import com.google.android.gms.maps.model.LatLng;
 import com.google.android.gms.maps.model.Marker;
 import com.google.android.gms.maps.model.MarkerOptions;
+
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 
 /**
  * VISTA del pasajero: mapa con su posición (sesión 8).
@@ -31,6 +43,10 @@ public class PasajeroActivity extends UbicacionActivity implements OnMapReadyCal
     private GoogleMap mapa;
     private Marker miMarcador;
     private boolean camaraCentrada;
+    /** Marcadores de los taxis visibles, por uid, para moverlos en vez de recrearlos. */
+    private final Map<String, Marker> marcadoresTaxis = new HashMap<>();
+    private TextView taxisTexto;
+    private View taxisProgreso;
 
     @Override
     protected int layout() {
@@ -56,6 +72,8 @@ public class PasajeroActivity extends UbicacionActivity implements OnMapReadyCal
             }
         });
         findViewById(R.id.centrarButton).setOnClickListener(v -> centrarEnMi(true));
+        taxisTexto = findViewById(R.id.taxisTextView);
+        taxisProgreso = findViewById(R.id.taxisProgreso);
 
         SupportMapFragment fragment = (SupportMapFragment)
                 getSupportFragmentManager().findFragmentById(R.id.mapa);
@@ -76,6 +94,68 @@ public class PasajeroActivity extends UbicacionActivity implements OnMapReadyCal
             mapa.moveCamera(CameraUpdateFactory.newLatLngZoom(Mapas.POSICION_INICIAL, Mapas.ZOOM_CIUDAD));
         }
         viewModel.getMiUbicacion().observe(this, this::mostrarMiPosicion);
+        viewModel.getTaxisCercanos().observe(this, this::mostrarTaxis);
+    }
+
+    /** Característica 2: taxis libres cercanos con marcadores que se mueven. */
+    private void mostrarTaxis(Recurso<List<TaxiCercano>> recurso) {
+        if (recurso == null) return;
+        taxisProgreso.setVisibility(recurso.estaCargando() ? View.VISIBLE : View.GONE);
+        Set<String> visibles = new HashSet<>();
+        switch (recurso.getEstado()) {
+            case CARGANDO:
+                taxisTexto.setText(R.string.buscando_taxis);
+                return; // se mantienen los marcadores que hubiera
+            case EXITO:
+                List<TaxiCercano> taxis = recurso.getDatos();
+                TaxiCercano primero = taxis.get(0);
+                taxisTexto.setText(getResources().getQuantityString(R.plurals.taxis_cerca,
+                        taxis.size(), taxis.size(), distanciaLegible(primero.getDistanciaMetros()),
+                        primero.minutosEstimados(Constantes.VELOCIDAD_MEDIA_KMH)));
+                if (mapa != null) {
+                    for (TaxiCercano tc : taxis) {
+                        visibles.add(tc.getTaxi().getUid());
+                        pintarTaxi(tc);
+                    }
+                }
+                break;
+            default: // VACIO o ERROR
+                taxisTexto.setText(recurso.getMensaje());
+                break;
+        }
+        // Quitar los taxis que ya no están libres o se han alejado.
+        // (Iterator en vez de removeIf: removeIf no existe en Android 6, API 23.)
+        Iterator<Map.Entry<String, Marker>> it = marcadoresTaxis.entrySet().iterator();
+        while (it.hasNext()) {
+            Map.Entry<String, Marker> entrada = it.next();
+            if (!visibles.contains(entrada.getKey())) {
+                entrada.getValue().remove();
+                it.remove();
+            }
+        }
+    }
+
+    private void pintarTaxi(TaxiCercano tc) {
+        LatLng punto = Mapas.aLatLng(tc.getTaxi().getUbicacion());
+        Marker marcador = marcadoresTaxis.get(tc.getTaxi().getUid());
+        if (marcador == null) {
+            marcador = mapa.addMarker(new MarkerOptions()
+                    .position(punto)
+                    .icon(Mapas.icono(this, R.drawable.ic_taxi, R.color.taxi_amarillo, R.color.taxi_negro))
+                    .anchor(0.5f, 0.5f));
+            if (marcador != null) marcadoresTaxis.put(tc.getTaxi().getUid(), marcador);
+        } else {
+            MarcadorAnimado.mover(marcador, punto);
+        }
+        if (marcador != null) {
+            marcador.setTitle(getString(R.string.taxi_a_distancia, distanciaLegible(tc.getDistanciaMetros())));
+        }
+    }
+
+    static String distanciaLegible(double metros) {
+        return metros < 1000
+                ? String.format(Locale.getDefault(), "%d m", Math.round(metros / 10) * 10)
+                : String.format(Locale.getDefault(), "%.1f km", metros / 1000);
     }
 
     private void mostrarMiPosicion(Ubicacion ubicacion) {

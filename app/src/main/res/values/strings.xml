@@ -3,7 +3,7 @@
     Textos de la interfaz (sesión 1: nunca texto fijo en los layouts ni en Java).
     Cada commit añadirá aquí los textos de sus pantallas.
 -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="es">
     <string name="app_name">Taxígueme</string>
     <string name="app_lema">Tu taxi, en tiempo real</string>
 
@@ -84,6 +84,16 @@
 2. Cuando te ofrezcan un viaje tendrás unos segundos para aceptarlo o rechazarlo.
 3. Al recoger al pasajero pulsa «Iniciar viaje» y, al llegar, «Finalizar».
 4. Desactiva «En servicio» cuando termines tu jornada.</string>
+
+    <!-- Taxis cercanos (característica 2) -->
+    <string name="buscando_taxis">Buscando taxis libres cerca…</string>
+    <string name="sin_taxis_cerca">No hay taxis libres cerca en este momento</string>
+    <string name="taxi_a_distancia">Taxi libre a %1$s</string>
+    <plurals name="taxis_cerca">
+        <item quantity="one">1 taxi libre · a %2$s (≈%3$d min)</item>
+        <item quantity="many">%1$d taxis libres · el más cercano a %2$s (≈%3$d min)</item>
+        <item quantity="other">%1$d taxis libres · el más cercano a %2$s (≈%3$d min)</item>
+    </plurals>
 
     <!-- GPS (sesión 7) -->
     <string name="aviso_sin_permiso">Necesitamos tu ubicación precisa para mostrarte en el mapa</string>

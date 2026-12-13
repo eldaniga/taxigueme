@@ -1,5 +1,6 @@
 package com.example.taxigueme.repository;
 
+import com.example.taxigueme.R;
 import com.example.taxigueme.model.EstadoTaxi;
 import com.example.taxigueme.model.Taxi;
 import com.example.taxigueme.model.Ubicacion;
@@ -65,6 +66,16 @@ public class TaxiRepository {
     /** Señal de vida: el taxi sigue conectado aunque esté parado. */
     public Task<Void> latido(String uid) {
         return taxis.document(uid).update("actualizado", FieldValue.serverTimestamp());
+    }
+
+    /**
+     * Taxis LIBRES en tiempo real. Firestore no filtra por distancia: el filtro por
+     * radio y el orden se hacen después con SelectorTaxis (para una flota pequeña,
+     * como la de este proyecto, es suficiente).
+     */
+    public ConsultaLiveData<Taxi> escucharTaxisLibres() {
+        return new ConsultaLiveData<>(taxis.whereEqualTo("estado", EstadoTaxi.LIBRE.name()),
+                Taxi.class, R.string.sin_taxis_cerca);
     }
 
     /** Documento del taxi en tiempo real (su estado lo puede cambiar el servidor). */
