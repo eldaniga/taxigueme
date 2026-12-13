@@ -1,15 +1,22 @@
 package com.example.taxigueme.repository;
 
 import com.example.taxigueme.model.EstadoViaje;
+import com.example.taxigueme.model.Usuario;
 import com.example.taxigueme.model.Viaje;
 import com.example.taxigueme.util.Constantes;
 import com.google.android.gms.tasks.Task;
 import com.google.firebase.firestore.CollectionReference;
 import com.google.firebase.firestore.DocumentReference;
+import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.FirebaseFirestoreException;
 
 import java.util.Arrays;
+import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Viajes en Firestore, colección {@code viajes}. Es el documento compartido por
@@ -21,6 +28,7 @@ public class ViajeRepository {
     public static final List<String> ESTADOS_ACTIVOS = Arrays.asList(
             EstadoViaje.SOLICITADO.name(), EstadoViaje.ACEPTADO.name(), EstadoViaje.EN_CURSO.name());
 
+    private final FirebaseFirestore db;
     private final CollectionReference viajes;
 
     public ViajeRepository() {
@@ -28,6 +36,7 @@ public class ViajeRepository {
     }
 
     ViajeRepository(FirebaseFirestore db) {
+        this.db = db;
         this.viajes = db.collection(Constantes.COL_VIAJES);
     }
 
@@ -55,6 +64,56 @@ public class ViajeRepository {
                 .whereEqualTo("pasajeroId", pasajeroId)
                 .whereIn("estado", ESTADOS_ACTIVOS)
                 .limit(1), Viaje.class, 0);
+    }
+
+    /** Oferta pendiente para un taxista: viaje SOLICITADO que el servidor le está ofreciendo. */
+    public ConsultaLiveData<Viaje> escucharOfertaPara(String taxistaId) {
+        return new ConsultaLiveData<>(viajes
+                .whereEqualTo("taxistaOfrecidoId", taxistaId)
+                .whereEqualTo("estado", EstadoViaje.SOLICITADO.name())
+                .limit(1), Viaje.class, 0);
+    }
+
+    /**
+     * El taxista acepta la oferta. Es una TRANSACCIÓN: se lee el viaje y solo se
+     * acepta si sigue ofrecido a este taxista y no ha caducado. Si el pasajero
+     * cancela en ese mismo instante, una de las dos escrituras falla y se reintenta
+     * con los datos nuevos: nunca quedan los dos cambios mezclados.
+     */
+    public Task<Void> aceptarOferta(String viajeId, String taxistaId, Usuario taxista) {
+        DocumentReference ref = viajes.document(viajeId);
+        return db.runTransaction(tx -> {
+            DocumentSnapshot doc = tx.get(ref);
+            Viaje viaje = doc.toObject(Viaje.class);
+            Date expira = viaje != null ? viaje.getOfertaExpira() : null;
+            if (viaje == null || viaje.getEstado() != EstadoViaje.SOLICITADO
+                    || !taxistaId.equals(viaje.getTaxistaOfrecidoId())
+                    || (expira != null && expira.before(new Date()))) {
+                throw new FirebaseFirestoreException("La oferta ya no está disponible",
+                        FirebaseFirestoreException.Code.ABORTED);
+            }
+            Map<String, Object> cambios = new HashMap<>();
+            cambios.put("estado", EstadoViaje.ACEPTADO.name());
+            cambios.put("taxistaId", taxistaId);
+            cambios.put("taxistaNombre", taxista.getNombre());
+            cambios.put("taxistaMatricula", taxista.getMatricula());
+            cambios.put("aceptado", FieldValue.serverTimestamp());
+            cambios.put("taxistaOfrecidoId", null);
+            cambios.put("ofertaExpira", null);
+            tx.update(ref, cambios);
+            return null;
+        });
+    }
+
+    /**
+     * El taxista rechaza (o se le agota el tiempo). Se apunta en taxistasDescartados
+     * para no volver a ofrecérselo; la Cloud Function pasa entonces al siguiente taxi.
+     */
+    public Task<Void> rechazarOferta(String viajeId, String taxistaId) {
+        return viajes.document(viajeId).update(
+                "taxistaOfrecidoId", null,
+                "ofertaExpira", null,
+                "taxistasDescartados", FieldValue.arrayUnion(taxistaId));
     }
 
     /** El pasajero cancela (solo se permite antes de empezar el trayecto). */

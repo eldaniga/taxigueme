@@ -12,12 +12,16 @@ import com.example.taxigueme.model.EstadoTaxi;
 import com.example.taxigueme.model.Taxi;
 import com.example.taxigueme.model.Ubicacion;
 import com.example.taxigueme.model.Usuario;
+import com.example.taxigueme.model.Viaje;
 import com.example.taxigueme.repository.AuthRepository;
 import com.example.taxigueme.repository.DocumentoLiveData;
 import com.example.taxigueme.repository.ErroresFirebase;
 import com.example.taxigueme.repository.GpsLiveData;
 import com.example.taxigueme.repository.TaxiRepository;
+import com.example.taxigueme.repository.ViajeRepository;
 import com.example.taxigueme.util.Recurso;
+
+import java.util.List;
 
 /**
  * Lógica del panel del taxista (característica 7): ponerse en servicio o fuera de
@@ -36,6 +40,10 @@ public class TaxistaViewModel extends AndroidViewModel {
     private final String uid;
     private final DocumentoLiveData<Taxi> miTaxi;
     private final MutableLiveData<Recurso<Boolean>> operacion = new MutableLiveData<>();
+    private final ViajeRepository viajes = new ViajeRepository();
+    private final LiveData<Recurso<List<Viaje>>> oferta;
+    /** Resultado de aceptar: EXITO lleva el id del viaje aceptado. */
+    private final MutableLiveData<Recurso<String>> aceptacion = new MutableLiveData<>();
 
     private Ubicacion ultimaPublicada;
     private long horaUltimaPublicacion;
@@ -46,6 +54,7 @@ public class TaxistaViewModel extends AndroidViewModel {
         taxis = new TaxiRepository();
         uid = new AuthRepository().uidActual();
         miTaxi = taxis.escucharTaxi(uid != null ? uid : "-");
+        oferta = viajes.escucharOfertaPara(uid != null ? uid : "-");
     }
 
     public GpsLiveData getGps() { return gps; }
@@ -55,6 +64,30 @@ public class TaxistaViewModel extends AndroidViewModel {
     public LiveData<Recurso<Taxi>> getMiTaxi() { return miTaxi; }
     /** Resultado de la última acción (entrar/salir de servicio). */
     public LiveData<Recurso<Boolean>> getOperacion() { return operacion; }
+
+    /** Viaje que el servidor está ofreciendo a este taxista (lista de 0 o 1). */
+    public LiveData<Recurso<List<Viaje>>> getOferta() { return oferta; }
+    public LiveData<Recurso<String>> getAceptacion() { return aceptacion; }
+
+    /** Característica 7: aceptar la solicitud recibida. */
+    public void aceptar(Viaje viaje, Usuario perfil) {
+        if (uid == null || perfil == null || viaje == null) return;
+        if (aceptacion.getValue() != null && aceptacion.getValue().estaCargando()) return;
+        aceptacion.setValue(Recurso.cargando());
+        viajes.aceptarOferta(viaje.getId(), uid, perfil)
+                .addOnSuccessListener(n -> aceptacion.setValue(Recurso.exito(viaje.getId())))
+                .addOnFailureListener(e -> aceptacion.setValue(Recurso.error(ErroresFirebase.mensaje(e))));
+    }
+
+    /** Característica 7: rechazar (también se usa cuando se agota la cuenta atrás). */
+    public void rechazar(Viaje viaje) {
+        if (uid == null || viaje == null) return;
+        viajes.rechazarOferta(viaje.getId(), uid);
+    }
+
+    public void aceptacionAtendida() {
+        aceptacion.setValue(null);
+    }
 
     public boolean estaEnServicio() {
         Taxi taxi = taxiActual();

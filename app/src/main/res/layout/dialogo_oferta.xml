@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Contenido del diálogo de oferta de viaje (característica 7). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingHorizontal="@dimen/margen_pantalla"
+    android:paddingTop="@dimen/espacio_s">
+
+    <TextView
+        android:id="@+id/recogidaTextView"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:drawablePadding="@dimen/espacio_s"
+        android:gravity="center_vertical"
+        android:textAppearance="?attr/textAppearanceBodyLarge"
+        app:drawableStartCompat="@drawable/ic_ubicacion"
+        app:drawableTint="@color/estado_libre"
+        tools:text="Recogida a 450 m (≈2 min)" />
+
+    <TextView
+        android:id="@+id/trayectoTextView"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/espacio_s"
+        android:drawablePadding="@dimen/espacio_s"
+        android:gravity="center_vertical"
+        android:textAppearance="?attr/textAppearanceBodyLarge"
+        app:drawableStartCompat="@drawable/ic_taxi"
+        app:drawableTint="?attr/colorPrimary"
+        tools:text="Trayecto: 2,3 km · 7,40 €" />
+
+    <TextView
+        android:id="@+id/cuentaAtrasTextView"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/espacio_m"
+        android:accessibilityLiveRegion="polite"
+        android:textAppearance="?attr/textAppearanceLabelLarge"
+        tools:text="Quedan 18 s para responder" />
+
+    <com.google.android.material.progressindicator.LinearProgressIndicator
+        android:id="@+id/cuentaAtrasProgreso"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/espacio_xs"
+        android:max="1000" />
+</LinearLayout>

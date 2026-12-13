@@ -118,6 +118,29 @@ service cloud.firestore {
         && request.resource.data.estado == 'CANCELADO'
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estado']);
 
+      // El taxista al que se le OFRECE el viaje puede rechazarlo...
+      allow update: if autenticado()
+        && resource.data.estado == 'SOLICITADO'
+        && resource.data.get('taxistaOfrecidoId', null) == request.auth.uid
+        && request.resource.data.estado == 'SOLICITADO'
+        && request.resource.data.taxistaOfrecidoId == null
+        && request.resource.data.taxistasDescartados.hasAll(resource.data.get('taxistasDescartados', []))
+        && request.resource.data.taxistasDescartados.hasAll([request.auth.uid])
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['taxistaOfrecidoId', 'ofertaExpira', 'taxistasDescartados']);
+
+      // ...o aceptarlo, solo antes de que caduque la oferta y asignándoselo a sí mismo.
+      allow update: if autenticado()
+        && resource.data.estado == 'SOLICITADO'
+        && resource.data.get('taxistaOfrecidoId', null) == request.auth.uid
+        && (resource.data.get('ofertaExpira', null) == null || request.time < resource.data.ofertaExpira)
+        && request.resource.data.estado == 'ACEPTADO'
+        && request.resource.data.taxistaId == request.auth.uid
+        && request.resource.data.taxistaOfrecidoId == null
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['estado', 'taxistaId', 'taxistaNombre', 'taxistaMatricula', 'aceptado',
+                       'taxistaOfrecidoId', 'ofertaExpira']);
+
       allow delete: if false;
     }
 

@@ -96,6 +96,14 @@
                     android:text="@string/en_servicio" />
             </LinearLayout>
 
+            <Button
+                android:id="@+id/verViajeButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/espacio_s"
+                android:text="@string/ver_viaje"
+                android:visibility="gone" />
+
             <com.google.android.material.progressindicator.LinearProgressIndicator
                 android:id="@+id/progreso"
                 android:layout_width="match_parent"

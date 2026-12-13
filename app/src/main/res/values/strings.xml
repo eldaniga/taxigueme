@@ -128,6 +128,15 @@
     <string name="viaje_no_encontrado_detalle">No se pudo registrar o ya no existe. Vuelve e inténtalo de nuevo.</string>
     <string name="no">No</string>
 
+    <!-- Oferta de viaje al taxista (característica 7) -->
+    <string name="oferta_titulo">Nuevo viaje: %1$s</string>
+    <string name="oferta_recogida">Recogida a %1$s (≈%2$d min)</string>
+    <string name="oferta_recogida_sin_gps">Recogida cerca de ti</string>
+    <string name="oferta_trayecto">Trayecto: %1$s · %2$s</string>
+    <string name="oferta_cuenta_atras">Quedan %1$d s para responder</string>
+    <string name="rechazar">Rechazar</string>
+    <string name="oferta_no_disponible">La oferta ya no está disponible</string>
+
     <!-- GPS (sesión 7) -->
     <string name="aviso_sin_permiso">Necesitamos tu ubicación precisa para mostrarte en el mapa</string>
     <string name="conceder_permiso">Permitir</string>
