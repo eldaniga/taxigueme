@@ -203,6 +203,10 @@ public class ViajeActivity extends SesionActivity implements OnMapReadyCallback 
                 Formato.distancia(viaje.getDistanciaMetros()), Formato.precio(viaje.getPrecioEstimado())));
         if (mapa != null) dibujarRuta(viaje);
         mostrarEstado(viaje);
+        if (recurso.isPendienteDeEnviar()) {
+            // Característica 9: la solicitud/cambio está guardado en el móvil y se enviará solo
+            detalle(getString(R.string.pendiente_de_enviar));
+        }
         mostrarTaxi(viewModel.getTaxiAsignado().getValue());
     }
 

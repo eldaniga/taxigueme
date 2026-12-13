@@ -21,16 +21,10 @@ public class DocumentoLiveData<T> extends LiveData<Recurso<T>> {
     private final DocumentReference referencia;
     private final Class<T> tipo;
     private ListenerRegistration registro;
-    private boolean pendienteDeEnviar;
 
     public DocumentoLiveData(DocumentReference referencia, Class<T> tipo) {
         this.referencia = referencia;
         this.tipo = tipo;
-    }
-
-    /** true si el último valor tiene cambios locales aún no confirmados por el servidor. */
-    public boolean isPendienteDeEnviar() {
-        return pendienteDeEnviar;
     }
 
     @Override
@@ -41,11 +35,12 @@ public class DocumentoLiveData<T> extends LiveData<Recurso<T>> {
                 setValue(Recurso.error(ErroresFirebase.mensaje(error)));
                 return;
             }
-            pendienteDeEnviar = documento != null && documento.getMetadata().hasPendingWrites();
             if (documento == null || !documento.exists()) {
                 setValue(Recurso.vacio(0));
             } else {
-                setValue(Recurso.exito(documento.toObject(tipo)));
+                // hasPendingWrites: cambio hecho en este móvil que aún no ha llegado al servidor
+                setValue(Recurso.exito(documento.toObject(tipo))
+                        .pendiente(documento.getMetadata().hasPendingWrites()));
             }
         });
     }

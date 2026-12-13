@@ -7,6 +7,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/raiz"
+    android:animateLayoutChanges="true"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical">
@@ -18,6 +19,8 @@
         app:navigationContentDescription="@string/volver"
         app:navigationIcon="@drawable/ic_atras"
         app:title="@string/titulo_viaje" />
+
+    <include layout="@layout/aviso_conexion" />
 
     <androidx.fragment.app.FragmentContainerView
         android:id="@+id/mapa"

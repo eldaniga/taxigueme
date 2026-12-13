@@ -13,6 +13,7 @@ import com.example.taxigueme.model.Taxi;
 import com.example.taxigueme.model.Ubicacion;
 import com.example.taxigueme.model.Viaje;
 import com.example.taxigueme.repository.AuthRepository;
+import com.example.taxigueme.repository.ConexionLiveData;
 import com.example.taxigueme.repository.ErroresFirebase;
 import com.example.taxigueme.repository.GpsLiveData;
 import com.example.taxigueme.repository.PublicadorPosicion;
@@ -41,9 +42,11 @@ public class ViajeViewModel extends AndroidViewModel {
     private final LiveData<Recurso<Taxi>> taxiAsignado;
     private final GpsLiveData gps;
     private final PublicadorPosicion publicador;
+    private final ConexionLiveData conexion;
 
     public ViajeViewModel(@NonNull Application app) {
         super(app);
+        conexion = ConexionLiveData.getInstancia(app);
         gps = new GpsLiveData(app);
         publicador = new PublicadorPosicion(taxis, uid);
         // Cuando el viaje tiene taxista, se empieza a escuchar el documento de su taxi.
@@ -116,6 +119,12 @@ public class ViajeViewModel extends AndroidViewModel {
             case FINALIZADO: tarea = viajes.finalizar(actual.getId()); break;
             case CANCELADO: tarea = viajes.cancelar(actual.getId()); break;
             default: return;
+        }
+        if (!conexion.hayConexion()) {
+            // Característica 9: el cambio ya se ve en local y Firestore lo enviará al
+            // recuperar la red; no se deja la pantalla "cargando" indefinidamente.
+            operacion.setValue(Recurso.exito(true));
+            return;
         }
         operacion.setValue(Recurso.cargando());
         tarea.addOnSuccessListener(n -> operacion.setValue(Recurso.exito(true)))

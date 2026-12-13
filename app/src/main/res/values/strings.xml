@@ -14,6 +14,8 @@
     <string name="cargando">Cargando…</string>
     <string name="error_generico">Algo ha ido mal. Inténtalo de nuevo.</string>
     <string name="sin_conexion">Sin conexión. Los cambios se enviarán al recuperar la red.</string>
+    <string name="pendiente_de_enviar">Sin conexión: está guardado en el móvil y se enviará automáticamente al recuperar la red.</string>
+    <string name="error_servicio_sin_conexion">Necesitas conexión para cambiar tu estado de servicio</string>
 
     <!-- Pantalla de acceso (sesión 5) -->
     <string name="subtitulo_acceder">Inicia sesión para pedir o conducir un taxi</string>

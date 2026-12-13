@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Aviso de "sin conexión" (característica 9), incluido bajo la barra de cada pantalla. -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/avisoConexion"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:accessibilityLiveRegion="assertive"
+    android:background="?attr/colorErrorContainer"
+    android:drawablePadding="@dimen/espacio_s"
+    android:gravity="center_vertical"
+    android:paddingHorizontal="@dimen/espacio_m"
+    android:paddingVertical="@dimen/espacio_s"
+    android:text="@string/sin_conexion"
+    android:textAppearance="?attr/textAppearanceBodyMedium"
+    android:textColor="?attr/colorOnErrorContainer"
+    android:visibility="gone"
+    app:drawableStartCompat="@drawable/ic_sin_conexion"
+    app:drawableTint="?attr/colorOnErrorContainer"
+    tools:ignore="Overdraw" />

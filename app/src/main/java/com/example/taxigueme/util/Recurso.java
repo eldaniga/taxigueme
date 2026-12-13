@@ -26,12 +26,26 @@ public final class Recurso<T> {
     private final Estado estado;
     @Nullable private final T datos;
     @StringRes private final int mensaje;
+    /** Los datos incluyen cambios hechos sin conexión que aún no ha confirmado el servidor. */
+    private final boolean pendienteDeEnviar;
 
-    private Recurso(Estado estado, @Nullable T datos, @StringRes int mensaje) {
+    private Recurso(Estado estado, @Nullable T datos, @StringRes int mensaje, boolean pendiente) {
         this.estado = estado;
         this.datos = datos;
         this.mensaje = mensaje;
+        this.pendienteDeEnviar = pendiente;
     }
+
+    private Recurso(Estado estado, @Nullable T datos, @StringRes int mensaje) {
+        this(estado, datos, mensaje, false);
+    }
+
+    /** Copia marcada como pendiente de enviar al servidor (característica 9). */
+    public Recurso<T> pendiente(boolean pendiente) {
+        return new Recurso<>(estado, datos, mensaje, pendiente);
+    }
+
+    public boolean isPendienteDeEnviar() { return pendienteDeEnviar; }
 
     public static <T> Recurso<T> cargando() {
         return new Recurso<>(Estado.CARGANDO, null, 0);

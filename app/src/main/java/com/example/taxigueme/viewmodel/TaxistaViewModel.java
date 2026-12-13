@@ -14,6 +14,7 @@ import com.example.taxigueme.model.Ubicacion;
 import com.example.taxigueme.model.Usuario;
 import com.example.taxigueme.model.Viaje;
 import com.example.taxigueme.repository.AuthRepository;
+import com.example.taxigueme.repository.ConexionLiveData;
 import com.example.taxigueme.repository.DocumentoLiveData;
 import com.example.taxigueme.repository.ErroresFirebase;
 import com.example.taxigueme.repository.GpsLiveData;
@@ -44,6 +45,7 @@ public class TaxistaViewModel extends AndroidViewModel {
     private final MutableLiveData<Recurso<String>> aceptacion = new MutableLiveData<>();
 
     private final PublicadorPosicion publicador;
+    private final ConexionLiveData conexion;
 
     public TaxistaViewModel(@NonNull Application app) {
         super(app);
@@ -52,6 +54,7 @@ public class TaxistaViewModel extends AndroidViewModel {
         uid = new AuthRepository().uidActual();
         miTaxi = taxis.escucharTaxi(uid != null ? uid : "-");
         publicador = new PublicadorPosicion(taxis, uid);
+        conexion = ConexionLiveData.getInstancia(app);
         oferta = viajes.escucharOfertaPara(uid != null ? uid : "-");
     }
 
@@ -71,6 +74,10 @@ public class TaxistaViewModel extends AndroidViewModel {
     public void aceptar(Viaje viaje, Usuario perfil) {
         if (uid == null || perfil == null || viaje == null) return;
         if (aceptacion.getValue() != null && aceptacion.getValue().estaCargando()) return;
+        if (!conexion.hayConexion()) { // la transacción necesita al servidor
+            aceptacion.setValue(Recurso.error(R.string.error_sin_conexion));
+            return;
+        }
         aceptacion.setValue(Recurso.cargando());
         viajes.aceptarOferta(viaje.getId(), uid, perfil)
                 .addOnSuccessListener(n -> aceptacion.setValue(Recurso.exito(viaje.getId())))
@@ -95,6 +102,11 @@ public class TaxistaViewModel extends AndroidViewModel {
     public void cambiarServicio(boolean enServicio, Usuario perfil) {
         if (uid == null || perfil == null) return;
         if (operacion.getValue() != null && operacion.getValue().estaCargando()) return;
+        // Sin red el servidor no podría ofrecerle viajes: mejor avisar que fingir que está libre
+        if (!conexion.hayConexion()) {
+            operacion.setValue(Recurso.error(R.string.error_servicio_sin_conexion));
+            return;
+        }
         if (enServicio) {
             Ubicacion aqui = gps.getValue();
             if (aqui == null) {
