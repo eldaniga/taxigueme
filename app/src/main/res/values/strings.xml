@@ -72,6 +72,15 @@
 3. Al recoger al pasajero pulsa «Iniciar viaje» y, al llegar, «Finalizar».
 4. Desactiva «En servicio» cuando termines tu jornada.</string>
 
+    <!-- GPS (sesión 7) -->
+    <string name="aviso_sin_permiso">Necesitamos tu ubicación precisa para mostrarte en el mapa</string>
+    <string name="conceder_permiso">Permitir</string>
+    <string name="abrir_ajustes">Ajustes</string>
+    <string name="gps_desactivado">La ubicación del móvil está desactivada</string>
+    <string name="activar_gps">Activar</string>
+    <string name="esperando_gps">Buscando tu posición…</string>
+    <string name="tu_posicion">Tu posición: %1$s</string>
+
     <!-- Accesibilidad: descripciones para lectores de pantalla (TalkBack) -->
     <string name="cd_logo">Logotipo de Taxígueme</string>
 </resources>

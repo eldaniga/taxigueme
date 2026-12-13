@@ -13,6 +13,8 @@
         android:layout_height="?attr/actionBarSize"
         app:title="@string/titulo_taxista" />
 
+    <include layout="@layout/aviso_gps" />
+
     <LinearLayout
         android:id="@+id/contenido"
         android:layout_width="match_parent"
@@ -36,5 +38,13 @@
             android:gravity="center"
             android:text="@string/pendiente_panel_taxista"
             android:textAppearance="@style/TextAppearance.Taxigueme.Subtitulo" />
+
+        <TextView
+            android:id="@+id/posicionTextView"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/espacio_m"
+            android:textAppearance="?attr/textAppearanceBodyMedium"
+            android:textColor="?attr/colorTertiary" />
     </LinearLayout>
 </LinearLayout>
