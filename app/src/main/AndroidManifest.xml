@@ -27,22 +27,32 @@
             android:name="com.google.android.geo.API_KEY"
             android:value="${MAPS_API_KEY}" />
 
-        <!-- Pantalla privada: solo se abre tras iniciar sesión (no exportada, sesión 5) -->
+        <!-- Actividad de inicio: decide a qué pantalla ir según la sesión y el rol -->
         <activity
-            android:name=".MainActivity"
-            android:exported="false" />
-
-        <!-- Actividad de inicio: acceso y registro (sesión 5, Código 7) -->
-        <activity
-            android:name=".view.AuthActivity"
+            android:name=".view.ArranqueActivity"
             android:exported="true"
-            android:windowSoftInputMode="adjustResize">
+            android:theme="@style/Theme.Taxigueme.Arranque">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Las demás son privadas: no se pueden abrir desde otras apps (sesión 5) -->
+        <activity
+            android:name=".view.AuthActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".view.PasajeroActivity"
+            android:exported="false" />
+        <activity
+            android:name=".view.TaxistaActivity"
+            android:exported="false" />
+        <activity
+            android:name=".view.AyudaActivity"
+            android:exported="false" />
     </application>
 
 </manifest>

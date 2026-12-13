@@ -17,10 +17,10 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.lifecycle.ViewModelProvider;
 
-import com.example.taxigueme.MainActivity;
 import com.example.taxigueme.R;
 import com.example.taxigueme.model.Rol;
 import com.example.taxigueme.model.Usuario;
+import com.example.taxigueme.util.Navegacion;
 import com.example.taxigueme.util.Recurso;
 import com.example.taxigueme.viewmodel.AuthViewModel;
 import com.example.taxigueme.viewmodel.ErroresFormulario;
@@ -79,7 +79,11 @@ public class AuthActivity extends AppCompatActivity {
     protected void onStart() {
         super.onStart();
         // Sesión 5: si la sesión sigue activa, no se vuelve a pedir el acceso.
-        if (viewModel.haySesionIniciada() && !enCurso()) abrirInicio();
+        if (viewModel.haySesionIniciada() && !enCurso()) {
+            // Ya hay sesión: la pantalla de arranque leerá el rol y abrirá su interfaz.
+            startActivity(new Intent(this, ArranqueActivity.class));
+            finish();
+        }
     }
 
     private void enlazarVistas() {
@@ -168,7 +172,9 @@ public class AuthActivity extends AppCompatActivity {
             case EXITO:
                 analytics.logEvent(Boolean.TRUE.equals(viewModel.getModoRegistro().getValue())
                         ? "auth_register_success" : "auth_login_success", null);
-                abrirInicio();
+                if (recurso.getDatos() != null) {
+                    Navegacion.abrirSegunRol(this, recurso.getDatos().getRol());
+                }
                 break;
             case ERROR:
                 Snackbar.make(accionButton, recurso.getMensaje(), Snackbar.LENGTH_LONG).show();
@@ -220,12 +226,5 @@ public class AuthActivity extends AppCompatActivity {
 
     private static String texto(TextInputEditText campo) {
         return campo.getText() != null ? campo.getText().toString() : "";
-    }
-
-    /** Sesión 5: las banderas impiden volver con "Atrás" a la pantalla de acceso. */
-    private void abrirInicio() {
-        Intent intent = new Intent(this, MainActivity.class);
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-        startActivity(intent);
     }
 }

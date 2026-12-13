@@ -15,12 +15,6 @@
     <string name="error_generico">Algo ha ido mal. Inténtalo de nuevo.</string>
     <string name="sin_conexion">Sin conexión. Los cambios se enviarán al recuperar la red.</string>
 
-    <!-- Comprobación de la conexión con Firebase (pantalla provisional) -->
-    <string name="firebase_conectado">Conectado a Firebase: %1$s</string>
-    <string name="firebase_no_configurado">Firebase no está configurado</string>
-
-    <string name="marcador_eps_linares">Escuela Politécnica Superior de Linares</string>
-
     <!-- Pantalla de acceso (sesión 5) -->
     <string name="subtitulo_acceder">Inicia sesión para pedir o conducir un taxi</string>
     <string name="subtitulo_registro">Crea tu cuenta en menos de un minuto</string>
@@ -38,7 +32,7 @@
     <string name="matricula_ayuda">Formato 1234 BCD</string>
     <string name="cerrar_sesion">Cerrar sesión</string>
     <string name="saludo">Hola, %1$s</string>
-    <string name="saludo_rol">Has entrado como %1$s</string>
+    <string name="confirmar_cerrar_sesion">¿Seguro que quieres cerrar la sesión?</string>
 
     <!-- Mensajes de acceso -->
     <string name="email_invalido">Introduce un correo válido</string>
@@ -58,6 +52,25 @@
     <string name="error_sesion_caducada">Tu sesión ha caducado. Vuelve a iniciar sesión.</string>
     <string name="recuperacion_enviada">Si el correo tiene cuenta, recibirás un enlace para cambiar la contraseña</string>
     <string name="error_recuperacion">No se pudo enviar el correo de recuperación</string>
+
+    <!-- Pantallas principales y menú de opciones (sesión 3) -->
+    <string name="titulo_pasajero">Pedir un taxi</string>
+    <string name="titulo_taxista">Panel del taxista</string>
+    <string name="pendiente_mapa_pasajero">Aquí verás el mapa con los taxis cercanos.</string>
+    <string name="pendiente_panel_taxista">Aquí podrás ponerte en servicio y recibir viajes.</string>
+    <string name="menu_ayuda">Ayuda</string>
+    <string name="volver">Volver</string>
+    <string name="ayuda_titulo_pasajero">Si eres pasajero</string>
+    <string name="ayuda_texto_pasajero">1. Permite el acceso a tu ubicación para ver los taxis libres cercanos.
+2. Toca el mapa para fijar el destino (y el origen si no es tu posición).
+3. Revisa el precio estimado y pulsa «Pedir taxi».
+4. El sistema avisa al taxi libre más cercano. Si no responde, pasa al siguiente.
+5. Cuando lo acepte, verás en el mapa cómo se acerca.</string>
+    <string name="ayuda_titulo_taxista">Si eres taxista</string>
+    <string name="ayuda_texto_taxista">1. Activa «En servicio»: tu posición se publica y empiezas a recibir viajes.
+2. Cuando te ofrezcan un viaje tendrás unos segundos para aceptarlo o rechazarlo.
+3. Al recoger al pasajero pulsa «Iniciar viaje» y, al llegar, «Finalizar».
+4. Desactiva «En servicio» cuando termines tu jornada.</string>
 
     <!-- Accesibilidad: descripciones para lectores de pantalla (TalkBack) -->
     <string name="cd_logo">Logotipo de Taxígueme</string>
