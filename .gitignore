@@ -21,3 +21,8 @@ google-services.json
 # Sistema operativo
 .DS_Store
 Thumbs.db
+
+# Cloud Functions (Node.js)
+functions/node_modules/
+firebase-debug.log
+.firebase/
