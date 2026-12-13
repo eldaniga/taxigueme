@@ -11,6 +11,7 @@ import com.example.taxigueme.repository.AuthRepository;
 import com.example.taxigueme.repository.ErroresFirebase;
 import com.example.taxigueme.repository.ViajeRepository;
 import com.example.taxigueme.util.Recurso;
+import com.google.android.gms.tasks.Task;
 
 /**
  * Lógica de la pantalla de un viaje, compartida por pasajero y taxista.
@@ -43,13 +44,43 @@ public class ViajeViewModel extends ViewModel {
         return r != null && r.getEstado() == Recurso.Estado.EXITO ? r.getDatos() : null;
     }
 
-    /** El pasajero cancela; solo antes de empezar el trayecto (lo validan también las reglas). */
+    /** ¿Es el usuario actual el taxista de este viaje? Decide qué textos y botones ver. */
+    public boolean soyElTaxista(Viaje viaje) {
+        return uid != null && viaje != null && uid.equals(viaje.getTaxistaId());
+    }
+
+    /** El pasajero cancela; solo antes de empezar el trayecto. */
     public void cancelar() {
+        cambiarEstado(EstadoViaje.CANCELADO);
+    }
+
+    /** El taxista recoge al pasajero. */
+    public void iniciarTrayecto() {
+        cambiarEstado(EstadoViaje.EN_CURSO);
+    }
+
+    /** El taxista llega al destino. */
+    public void finalizar() {
+        cambiarEstado(EstadoViaje.FINALIZADO);
+    }
+
+    /**
+     * La máquina de estados del modelo decide si el cambio es válido ANTES de
+     * enviarlo; las reglas de Firestore lo vuelven a comprobar en el servidor.
+     */
+    private void cambiarEstado(EstadoViaje nuevo) {
         Viaje actual = viajeActual();
-        if (actual == null || !actual.getEstado().puedePasarA(EstadoViaje.CANCELADO)) return;
+        if (actual == null || !actual.getEstado().puedePasarA(nuevo)) return;
+        if (operacion.getValue() != null && operacion.getValue().estaCargando()) return;
+        Task<Void> tarea;
+        switch (nuevo) {
+            case EN_CURSO: tarea = viajes.iniciar(actual.getId()); break;
+            case FINALIZADO: tarea = viajes.finalizar(actual.getId()); break;
+            case CANCELADO: tarea = viajes.cancelar(actual.getId()); break;
+            default: return;
+        }
         operacion.setValue(Recurso.cargando());
-        viajes.cancelar(actual.getId())
-                .addOnSuccessListener(n -> operacion.setValue(Recurso.exito(true)))
+        tarea.addOnSuccessListener(n -> operacion.setValue(Recurso.exito(true)))
                 .addOnFailureListener(e -> operacion.setValue(Recurso.error(ErroresFirebase.mensaje(e))));
     }
 

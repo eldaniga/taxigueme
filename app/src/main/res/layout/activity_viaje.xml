@@ -39,6 +39,26 @@
             android:orientation="vertical"
             android:padding="@dimen/espacio_m">
 
+            <!-- Progreso del viaje: solicitado → aceptado → en curso → finalizado -->
+            <TextView
+                android:id="@+id/pasoTextView"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textAppearance="?attr/textAppearanceLabelMedium"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                tools:text="Paso 2 de 4" />
+
+            <com.google.android.material.progressindicator.LinearProgressIndicator
+                android:id="@+id/pasosIndicador"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/espacio_xs"
+                android:layout_marginBottom="@dimen/espacio_m"
+                android:importantForAccessibility="no"
+                android:max="4"
+                app:trackCornerRadius="4dp"
+                app:trackThickness="6dp" />
+
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

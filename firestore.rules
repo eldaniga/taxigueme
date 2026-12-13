@@ -141,6 +141,17 @@ service cloud.firestore {
              .hasOnly(['estado', 'taxistaId', 'taxistaNombre', 'taxistaMatricula', 'aceptado',
                        'taxistaOfrecidoId', 'ofertaExpira']);
 
+      // El taxista asignado avanza el viaje, sin saltarse estados (característica 8):
+      // ACEPTADO → EN_CURSO → FINALIZADO. Es la misma máquina de estados que EstadoViaje.java.
+      allow update: if autenticado()
+        && resource.data.get('taxistaId', null) == request.auth.uid
+        && (
+          (resource.data.estado == 'ACEPTADO' && request.resource.data.estado == 'EN_CURSO'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estado', 'iniciado']))
+          || (resource.data.estado == 'EN_CURSO' && request.resource.data.estado == 'FINALIZADO'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estado', 'finalizado']))
+        );
+
       allow delete: if false;
     }
 

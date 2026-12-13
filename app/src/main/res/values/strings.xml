@@ -128,6 +128,24 @@
     <string name="viaje_no_encontrado_detalle">No se pudo registrar o ya no existe. Vuelve e inténtalo de nuevo.</string>
     <string name="no">No</string>
 
+    <!-- Estados del viaje (característica 8) -->
+    <string name="paso_de">Paso %1$d de %2$d</string>
+    <string name="taxi_en_camino">Tu taxi está en camino</string>
+    <string name="taxi_asignado">%1$s · %2$s</string>
+    <string name="en_viaje">En viaje</string>
+    <string name="en_viaje_detalle">Disfruta del trayecto hasta tu destino</string>
+    <string name="viaje_finalizado">Viaje finalizado</string>
+    <string name="precio_final">Importe estimado: %1$s</string>
+    <string name="ve_a_recoger">Ve a recoger al pasajero</string>
+    <string name="recoger_a">Recoge a %1$s en el punto verde</string>
+    <string name="pasajero_recogido">He recogido al pasajero</string>
+    <string name="llevando_pasajero">En viaje</string>
+    <string name="llevar_a_destino">Lleva a %1$s hasta el punto rojo</string>
+    <string name="finalizar_viaje">Finalizar viaje</string>
+    <string name="confirmar_finalizar">¿Habéis llegado al destino?</string>
+    <string name="volver_al_panel">Volver al panel</string>
+    <string name="cancelado_por_pasajero">El pasajero ha cancelado el viaje</string>
+
     <!-- Oferta de viaje al taxista (característica 7) -->
     <string name="oferta_titulo">Nuevo viaje: %1$s</string>
     <string name="oferta_recogida">Recogida a %1$s (≈%2$d min)</string>

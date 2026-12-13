@@ -25,6 +25,7 @@ import com.google.android.gms.maps.model.LatLngBounds;
 import com.google.android.gms.maps.model.MarkerOptions;
 import com.google.android.gms.maps.model.PolylineOptions;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.google.android.material.snackbar.Snackbar;
 
 /**
@@ -37,7 +38,8 @@ public class ViajeActivity extends SesionActivity implements OnMapReadyCallback 
     protected GoogleMap mapa;
     private boolean rutaDibujada;
 
-    protected TextView estadoTexto, detalleTexto, resumenTexto;
+    protected TextView estadoTexto, detalleTexto, resumenTexto, pasoTexto;
+    protected LinearProgressIndicator pasos;
     protected View progreso;
     protected Button accionPrincipal, accionSecundaria;
 
@@ -61,6 +63,8 @@ public class ViajeActivity extends SesionActivity implements OnMapReadyCallback 
         estadoTexto = findViewById(R.id.estadoTextView);
         detalleTexto = findViewById(R.id.detalleTextView);
         resumenTexto = findViewById(R.id.resumenTextView);
+        pasoTexto = findViewById(R.id.pasoTextView);
+        pasos = findViewById(R.id.pasosIndicador);
         progreso = findViewById(R.id.progreso);
         accionPrincipal = findViewById(R.id.accionPrincipalButton);
         accionSecundaria = findViewById(R.id.accionSecundariaButton);
@@ -135,15 +139,38 @@ public class ViajeActivity extends SesionActivity implements OnMapReadyCallback 
         mostrarEstado(viaje);
     }
 
-    /** Texto y acciones según el estado del viaje (vista del pasajero). */
+    /**
+     * Característica 8: cada estado se refleja al instante en los dos móviles.
+     * El mismo documento se pinta distinto según quién lo mira.
+     */
     protected void mostrarEstado(Viaje viaje) {
         accionPrincipal.setVisibility(View.GONE);
         accionSecundaria.setVisibility(View.GONE);
+        mostrarPaso(viaje.getEstado());
+        if (viewModel.soyElTaxista(viaje)) mostrarComoTaxista(viaje);
+        else mostrarComoPasajero(viaje);
+    }
+
+    private void mostrarComoPasajero(Viaje viaje) {
         switch (viaje.getEstado()) {
             case SOLICITADO:
                 pintar(true, R.string.buscando_taxi, viaje.getTaxistaOfrecidoId() != null
                         ? R.string.ofreciendo_a_taxista : R.string.buscando_taxi_detalle);
                 mostrarAccion(accionSecundaria, R.string.cancelar_viaje, v -> confirmarCancelar());
+                break;
+            case ACEPTADO:
+                pintar(false, R.string.taxi_en_camino, 0);
+                detalle(getString(R.string.taxi_asignado, texto(viaje.getTaxistaNombre()),
+                        texto(viaje.getTaxistaMatricula())));
+                mostrarAccion(accionSecundaria, R.string.cancelar_viaje, v -> confirmarCancelar());
+                break;
+            case EN_CURSO:
+                pintar(false, R.string.en_viaje, R.string.en_viaje_detalle);
+                break;
+            case FINALIZADO:
+                pintar(false, R.string.viaje_finalizado, 0);
+                detalle(getString(R.string.precio_final, Formato.precio(viaje.getPrecioEstimado())));
+                mostrarAccion(accionPrincipal, R.string.volver, v -> finish());
                 break;
             case SIN_TAXIS:
                 pintar(false, R.string.sin_taxis_titulo, R.string.sin_taxis_detalle);
@@ -153,10 +180,63 @@ public class ViajeActivity extends SesionActivity implements OnMapReadyCallback 
                 pintar(false, R.string.viaje_cancelado, 0);
                 mostrarAccion(accionPrincipal, R.string.volver, v -> finish());
                 break;
+        }
+    }
+
+    private void mostrarComoTaxista(Viaje viaje) {
+        String pasajero = texto(viaje.getPasajeroNombre());
+        switch (viaje.getEstado()) {
+            case ACEPTADO:
+                pintar(false, R.string.ve_a_recoger, 0);
+                detalle(getString(R.string.recoger_a, pasajero));
+                mostrarAccion(accionPrincipal, R.string.pasajero_recogido, v -> viewModel.iniciarTrayecto());
+                break;
+            case EN_CURSO:
+                pintar(false, R.string.llevando_pasajero, 0);
+                detalle(getString(R.string.llevar_a_destino, pasajero));
+                mostrarAccion(accionPrincipal, R.string.finalizar_viaje, v -> confirmarFinalizar());
+                break;
+            case FINALIZADO:
+                pintar(false, R.string.viaje_finalizado, 0);
+                detalle(getString(R.string.precio_final, Formato.precio(viaje.getPrecioEstimado())));
+                mostrarAccion(accionPrincipal, R.string.volver_al_panel, v -> finish());
+                break;
+            case CANCELADO:
+                pintar(false, R.string.viaje_cancelado, R.string.cancelado_por_pasajero);
+                mostrarAccion(accionPrincipal, R.string.volver_al_panel, v -> finish());
+                break;
             default:
-                pintar(false, R.string.titulo_viaje, 0);
+                pintar(true, R.string.cargando, 0);
                 break;
         }
+    }
+
+    /** Barra de pasos: 1 solicitado, 2 aceptado, 3 en curso, 4 finalizado. */
+    private void mostrarPaso(com.example.taxigueme.model.EstadoViaje estado) {
+        int paso;
+        switch (estado) {
+            case SOLICITADO: paso = 1; break;
+            case ACEPTADO: paso = 2; break;
+            case EN_CURSO: paso = 3; break;
+            case FINALIZADO: paso = 4; break;
+            default: paso = 0; break;
+        }
+        boolean visible = paso > 0;
+        pasos.setVisibility(visible ? View.VISIBLE : View.GONE);
+        pasoTexto.setVisibility(visible ? View.VISIBLE : View.GONE);
+        if (visible) {
+            pasos.setProgressCompat(paso, true); // animado
+            pasoTexto.setText(getString(R.string.paso_de, paso, 4));
+        }
+    }
+
+    private void detalle(String texto) {
+        detalleTexto.setVisibility(View.VISIBLE);
+        detalleTexto.setText(texto);
+    }
+
+    private static String texto(String valor) {
+        return valor != null ? valor : "";
     }
 
     protected void pintar(boolean cargando, @StringRes int titulo, @StringRes int detalle) {
@@ -170,6 +250,15 @@ public class ViajeActivity extends SesionActivity implements OnMapReadyCallback 
         boton.setVisibility(View.VISIBLE);
         boton.setText(texto);
         boton.setOnClickListener(accion);
+    }
+
+    private void confirmarFinalizar() {
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.finalizar_viaje)
+                .setMessage(R.string.confirmar_finalizar)
+                .setNegativeButton(R.string.no, null)
+                .setPositiveButton(R.string.finalizar_viaje, (d, w) -> viewModel.finalizar())
+                .show();
     }
 
     private void confirmarCancelar() {

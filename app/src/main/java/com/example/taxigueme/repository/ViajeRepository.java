@@ -116,6 +116,20 @@ public class ViajeRepository {
                 "taxistasDescartados", FieldValue.arrayUnion(taxistaId));
     }
 
+    /** El taxista ha recogido al pasajero: ACEPTADO → EN_CURSO. */
+    public Task<Void> iniciar(String viajeId) {
+        return viajes.document(viajeId).update(
+                "estado", EstadoViaje.EN_CURSO.name(),
+                "iniciado", FieldValue.serverTimestamp());
+    }
+
+    /** Llegada al destino: EN_CURSO → FINALIZADO. El servidor deja el taxi LIBRE. */
+    public Task<Void> finalizar(String viajeId) {
+        return viajes.document(viajeId).update(
+                "estado", EstadoViaje.FINALIZADO.name(),
+                "finalizado", FieldValue.serverTimestamp());
+    }
+
     /** El pasajero cancela (solo se permite antes de empezar el trayecto). */
     public Task<Void> cancelar(String viajeId) {
         return viajes.document(viajeId).update("estado", EstadoViaje.CANCELADO.name());
