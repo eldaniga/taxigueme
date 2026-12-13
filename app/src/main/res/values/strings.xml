@@ -56,7 +56,6 @@
     <!-- Pantallas principales y menú de opciones (sesión 3) -->
     <string name="titulo_pasajero">Pedir un taxi</string>
     <string name="titulo_taxista">Panel del taxista</string>
-    <string name="pendiente_mapa_pasajero">Aquí verás el mapa con los taxis cercanos.</string>
     <string name="pendiente_panel_taxista">Aquí podrás ponerte en servicio y recibir viajes.</string>
     <string name="menu_ayuda">Ayuda</string>
     <string name="volver">Volver</string>
@@ -80,7 +79,9 @@
     <string name="activar_gps">Activar</string>
     <string name="esperando_gps">Buscando tu posición…</string>
     <string name="tu_posicion">Tu posición: %1$s</string>
+    <string name="posicion_actual">Tu posición</string>
 
     <!-- Accesibilidad: descripciones para lectores de pantalla (TalkBack) -->
     <string name="cd_logo">Logotipo de Taxígueme</string>
+    <string name="cd_centrar_mapa">Centrar el mapa en mi posición</string>
 </resources>

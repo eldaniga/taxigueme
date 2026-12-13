@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Interfaz del pasajero: barra superior con menú de opciones (sesión 3) y contenido. -->
+<!--
+    Interfaz del pasajero: barra superior con menú (sesión 3) y mapa a pantalla
+    completa (sesión 8) con el aviso del GPS encima y un botón para centrar.
+-->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/raiz"
@@ -13,38 +16,31 @@
         android:layout_height="?attr/actionBarSize"
         app:title="@string/titulo_pasajero" />
 
-    <include layout="@layout/aviso_gps" />
-
-    <LinearLayout
+    <FrameLayout
         android:id="@+id/contenido"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:padding="@dimen/margen_pantalla">
+        android:layout_weight="1">
 
-        <TextView
-            android:id="@+id/saludoTextView"
+        <androidx.fragment.app.FragmentContainerView
+            android:id="@+id/mapa"
+            android:name="com.google.android.gms.maps.SupportMapFragment"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <include
+            layout="@layout/aviso_gps"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top" />
+
+        <com.google.android.material.floatingactionbutton.FloatingActionButton
+            android:id="@+id/centrarButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/cargando"
-            android:textAppearance="@style/TextAppearance.Taxigueme.Titulo" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/espacio_s"
-            android:gravity="center"
-            android:text="@string/pendiente_mapa_pasajero"
-            android:textAppearance="@style/TextAppearance.Taxigueme.Subtitulo" />
-
-        <TextView
-            android:id="@+id/posicionTextView"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/espacio_m"
-            android:textAppearance="?attr/textAppearanceBodyMedium"
-            android:textColor="?attr/colorTertiary" />
-    </LinearLayout>
+            android:layout_gravity="bottom|end"
+            android:layout_margin="@dimen/espacio_m"
+            android:contentDescription="@string/cd_centrar_mapa"
+            app:srcCompat="@drawable/ic_mi_ubicacion" />
+    </FrameLayout>
 </LinearLayout>
