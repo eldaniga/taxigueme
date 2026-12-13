@@ -1,14 +1,22 @@
 package com.example.taxigueme.viewmodel;
 
+import android.app.Application;
+
+import androidx.annotation.NonNull;
+import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.Transformations;
-import androidx.lifecycle.ViewModel;
 
 import com.example.taxigueme.model.EstadoViaje;
+import com.example.taxigueme.model.Taxi;
+import com.example.taxigueme.model.Ubicacion;
 import com.example.taxigueme.model.Viaje;
 import com.example.taxigueme.repository.AuthRepository;
 import com.example.taxigueme.repository.ErroresFirebase;
+import com.example.taxigueme.repository.GpsLiveData;
+import com.example.taxigueme.repository.PublicadorPosicion;
+import com.example.taxigueme.repository.TaxiRepository;
 import com.example.taxigueme.repository.ViajeRepository;
 import com.example.taxigueme.util.Recurso;
 import com.google.android.gms.tasks.Task;
@@ -20,14 +28,32 @@ import com.google.android.gms.tasks.Task;
  * hecho por el otro móvil o por el servidor aparece aquí al instante
  * (característica 8).</p>
  */
-public class ViajeViewModel extends ViewModel {
+public class ViajeViewModel extends AndroidViewModel {
 
     private final ViajeRepository viajes = new ViajeRepository();
+    private final TaxiRepository taxis = new TaxiRepository();
     private final String uid = new AuthRepository().uidActual();
     private final MutableLiveData<String> viajeId = new MutableLiveData<>();
     private final LiveData<Recurso<Viaje>> viaje =
             Transformations.switchMap(viajeId, viajes::escuchar);
     private final MutableLiveData<Recurso<Boolean>> operacion = new MutableLiveData<>();
+    /** Característica 6: el taxi asignado, escuchado en tiempo real. */
+    private final LiveData<Recurso<Taxi>> taxiAsignado;
+    private final GpsLiveData gps;
+    private final PublicadorPosicion publicador;
+
+    public ViajeViewModel(@NonNull Application app) {
+        super(app);
+        gps = new GpsLiveData(app);
+        publicador = new PublicadorPosicion(taxis, uid);
+        // Cuando el viaje tiene taxista, se empieza a escuchar el documento de su taxi.
+        // distinctUntilChanged evita volver a suscribirse en cada cambio del viaje.
+        LiveData<String> taxistaId = Transformations.distinctUntilChanged(
+                Transformations.map(viaje, r -> r != null && r.getDatos() != null
+                        ? r.getDatos().getTaxistaId() : null));
+        taxiAsignado = Transformations.switchMap(taxistaId, id ->
+                id != null ? taxis.escucharTaxi(id) : new MutableLiveData<>(null));
+    }
 
     /** Se llama con el id recibido en el Intent (sesión 1). */
     public void iniciar(String id) {
@@ -37,7 +63,19 @@ public class ViajeViewModel extends ViewModel {
     public LiveData<Recurso<Viaje>> getViaje() { return viaje; }
     public LiveData<Recurso<Boolean>> getOperacion() { return operacion; }
 
+    public LiveData<Recurso<Taxi>> getTaxiAsignado() { return taxiAsignado; }
+    public LiveData<Ubicacion> getMiUbicacion() { return gps; }
+
     public String getUid() { return uid; }
+
+    /**
+     * El taxista sigue publicando su posición desde esta pantalla: sin esto, el
+     * pasajero dejaría de ver acercarse el taxi al salir del panel.
+     */
+    public void posicionDelTaxista(Ubicacion aqui) {
+        Viaje actual = viajeActual();
+        if (soyElTaxista(actual) && actual.getEstado().tieneTaxiAsignado()) publicador.publicar(aqui);
+    }
 
     public Viaje viajeActual() {
         Recurso<Viaje> r = viaje.getValue();

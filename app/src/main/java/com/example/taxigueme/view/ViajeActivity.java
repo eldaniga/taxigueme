@@ -11,6 +11,10 @@ import androidx.core.content.ContextCompat;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.taxigueme.R;
+import com.example.taxigueme.model.EstadoViaje;
+import com.example.taxigueme.model.Taxi;
+import com.example.taxigueme.model.TaxiCercano;
+import com.example.taxigueme.model.Ubicacion;
 import com.example.taxigueme.model.Viaje;
 import com.example.taxigueme.util.Constantes;
 import com.example.taxigueme.util.Formato;
@@ -21,7 +25,9 @@ import com.google.android.gms.maps.GoogleMap;
 import com.google.android.gms.maps.OnMapReadyCallback;
 import com.google.android.gms.maps.SupportMapFragment;
 import com.google.android.gms.maps.model.BitmapDescriptorFactory;
+import com.google.android.gms.maps.model.LatLng;
 import com.google.android.gms.maps.model.LatLngBounds;
+import com.google.android.gms.maps.model.Marker;
 import com.google.android.gms.maps.model.MarkerOptions;
 import com.google.android.gms.maps.model.PolylineOptions;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -38,7 +44,11 @@ public class ViajeActivity extends SesionActivity implements OnMapReadyCallback 
     protected GoogleMap mapa;
     private boolean rutaDibujada;
 
-    protected TextView estadoTexto, detalleTexto, resumenTexto, pasoTexto;
+    private Marker marcadorTaxi;
+    /** Estado para el que ya se encuadró la cámara (se reencuadra al cambiar de fase). */
+    private EstadoViaje encuadreHecho;
+
+    protected TextView estadoTexto, detalleTexto, resumenTexto, pasoTexto, seguimientoTexto;
     protected LinearProgressIndicator pasos;
     protected View progreso;
     protected Button accionPrincipal, accionSecundaria;
@@ -64,6 +74,7 @@ public class ViajeActivity extends SesionActivity implements OnMapReadyCallback 
         detalleTexto = findViewById(R.id.detalleTextView);
         resumenTexto = findViewById(R.id.resumenTextView);
         pasoTexto = findViewById(R.id.pasoTextView);
+        seguimientoTexto = findViewById(R.id.seguimientoTextView);
         pasos = findViewById(R.id.pasosIndicador);
         progreso = findViewById(R.id.progreso);
         accionPrincipal = findViewById(R.id.accionPrincipalButton);
@@ -72,6 +83,10 @@ public class ViajeActivity extends SesionActivity implements OnMapReadyCallback 
         viewModel = new ViewModelProvider(this).get(ViajeViewModel.class);
         viewModel.iniciar(viajeId);
         viewModel.getViaje().observe(this, this::mostrarViaje);
+        // Característica 6: posición del taxi asignado en tiempo real
+        viewModel.getTaxiAsignado().observe(this, this::mostrarTaxi);
+        // El taxista sigue publicando su posición mientras atiende el viaje
+        viewModel.getMiUbicacion().observe(this, viewModel::posicionDelTaxista);
         viewModel.getOperacion().observe(this, r -> {
             if (r != null && r.getEstado() == Recurso.Estado.ERROR) {
                 Snackbar.make(estadoTexto, r.getMensaje(), Snackbar.LENGTH_LONG).show();
@@ -115,6 +130,57 @@ public class ViajeActivity extends SesionActivity implements OnMapReadyCallback 
         mapa.animateCamera(CameraUpdateFactory.newLatLngBounds(zona, margen));
     }
 
+    /**
+     * Mueve el marcador del taxi (con animación) y calcula cuánto le falta: hasta
+     * la recogida si está ACEPTADO, hasta el destino si está EN_CURSO.
+     */
+    private void mostrarTaxi(Recurso<Taxi> recurso) {
+        Viaje viaje = viewModel.viajeActual();
+        Taxi taxi = recurso != null && recurso.getEstado() == Recurso.Estado.EXITO ? recurso.getDatos() : null;
+        boolean seguir = viaje != null && viaje.getEstado().tieneTaxiAsignado()
+                && taxi != null && taxi.getUbicacion() != null;
+        seguimientoTexto.setVisibility(seguir ? View.VISIBLE : View.GONE);
+        if (!seguir) {
+            if (marcadorTaxi != null) marcadorTaxi.remove();
+            marcadorTaxi = null;
+            return;
+        }
+        Ubicacion objetivo = viaje.getEstado() == EstadoViaje.ACEPTADO ? viaje.getOrigen() : viaje.getDestino();
+        double metros = taxi.getUbicacion().distanciaMetrosA(objetivo);
+        int minutos = new TaxiCercano(taxi, metros).minutosEstimados(Constantes.VELOCIDAD_MEDIA_KMH);
+        seguimientoTexto.setText(getString(viaje.getEstado() == EstadoViaje.ACEPTADO
+                ? R.string.llega_en : R.string.destino_en, minutos, Formato.distancia(metros)));
+
+        if (mapa == null) return;
+        LatLng punto = Mapas.aLatLng(taxi.getUbicacion());
+        if (marcadorTaxi == null) {
+            marcadorTaxi = mapa.addMarker(new MarkerOptions().position(punto)
+                    .title(texto(viaje.getTaxistaMatricula()))
+                    .icon(Mapas.icono(this, R.drawable.ic_taxi, R.color.taxi_amarillo, R.color.taxi_negro))
+                    .anchor(0.5f, 0.5f)
+                    .zIndex(3f));
+        } else {
+            MarcadorAnimado.mover(marcadorTaxi, punto);
+        }
+        // Encuadrar taxi + objetivo al cambiar de fase o si el taxi se sale de la vista
+        boolean fuera = !mapa.getProjection().getVisibleRegion().latLngBounds.contains(punto);
+        if (encuadreHecho != viaje.getEstado() || fuera) {
+            encuadreHecho = viaje.getEstado();
+            encuadrar(punto, Mapas.aLatLng(objetivo));
+        }
+    }
+
+    private void encuadrar(LatLng a, LatLng b) {
+        LatLngBounds zona = new LatLngBounds.Builder().include(a).include(b).build();
+        int margen = Math.round(80 * getResources().getDisplayMetrics().density);
+        try {
+            mapa.animateCamera(CameraUpdateFactory.newLatLngBounds(zona, margen));
+        } catch (IllegalStateException e) {
+            // El mapa aún no tiene tamaño: se encuadrará en la siguiente actualización
+            encuadreHecho = null;
+        }
+    }
+
     private void mostrarViaje(Recurso<Viaje> recurso) {
         if (recurso == null) return;
         switch (recurso.getEstado()) {
@@ -137,6 +203,7 @@ public class ViajeActivity extends SesionActivity implements OnMapReadyCallback 
                 Formato.distancia(viaje.getDistanciaMetros()), Formato.precio(viaje.getPrecioEstimado())));
         if (mapa != null) dibujarRuta(viaje);
         mostrarEstado(viaje);
+        mostrarTaxi(viewModel.getTaxiAsignado().getValue());
     }
 
     /**

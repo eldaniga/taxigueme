@@ -17,6 +17,7 @@ import com.example.taxigueme.repository.AuthRepository;
 import com.example.taxigueme.repository.DocumentoLiveData;
 import com.example.taxigueme.repository.ErroresFirebase;
 import com.example.taxigueme.repository.GpsLiveData;
+import com.example.taxigueme.repository.PublicadorPosicion;
 import com.example.taxigueme.repository.TaxiRepository;
 import com.example.taxigueme.repository.ViajeRepository;
 import com.example.taxigueme.util.Recurso;
@@ -30,11 +31,6 @@ import java.util.List;
  */
 public class TaxistaViewModel extends AndroidViewModel {
 
-    /** No se escribe en Firestore por cada metro: solo si se ha movido 10 m... */
-    private static final double DISTANCIA_MIN_PUBLICAR_M = 10;
-    /** ...o si han pasado 15 s desde la última publicación. */
-    private static final long INTERVALO_MIN_PUBLICAR_MS = 15_000;
-
     private final GpsLiveData gps;
     private final TaxiRepository taxis;
     private final String uid;
@@ -45,8 +41,7 @@ public class TaxistaViewModel extends AndroidViewModel {
     /** Resultado de aceptar: EXITO lleva el id del viaje aceptado. */
     private final MutableLiveData<Recurso<String>> aceptacion = new MutableLiveData<>();
 
-    private Ubicacion ultimaPublicada;
-    private long horaUltimaPublicacion;
+    private final PublicadorPosicion publicador;
 
     public TaxistaViewModel(@NonNull Application app) {
         super(app);
@@ -54,6 +49,7 @@ public class TaxistaViewModel extends AndroidViewModel {
         taxis = new TaxiRepository();
         uid = new AuthRepository().uidActual();
         miTaxi = taxis.escucharTaxi(uid != null ? uid : "-");
+        publicador = new PublicadorPosicion(taxis, uid);
         oferta = viajes.escucharOfertaPara(uid != null ? uid : "-");
     }
 
@@ -106,7 +102,7 @@ public class TaxistaViewModel extends AndroidViewModel {
             operacion.setValue(Recurso.cargando());
             taxis.ponerEnServicio(uid, perfil, aqui)
                     .addOnSuccessListener(n -> {
-                        marcarPublicada(aqui);
+                        publicador.marcar(aqui);
                         operacion.setValue(Recurso.exito(true));
                     })
                     .addOnFailureListener(e -> operacion.setValue(Recurso.error(ErroresFirebase.mensaje(e))));
@@ -133,14 +129,7 @@ public class TaxistaViewModel extends AndroidViewModel {
      * en Firestore, limitando la frecuencia para no gastar datos ni escrituras.
      */
     public void posicionRecibida(Ubicacion aqui) {
-        if (uid == null || aqui == null || !estaEnServicio()) return;
-        long ahora = System.currentTimeMillis();
-        boolean seHaMovido = ultimaPublicada == null
-                || ultimaPublicada.distanciaMetrosA(aqui) >= DISTANCIA_MIN_PUBLICAR_M;
-        boolean haPasadoTiempo = ahora - horaUltimaPublicacion >= INTERVALO_MIN_PUBLICAR_MS;
-        if (!seHaMovido && !haPasadoTiempo) return;
-        marcarPublicada(aqui);
-        taxis.actualizarPosicion(uid, aqui);
+        if (estaEnServicio()) publicador.publicar(aqui);
     }
 
     /** Señal periódica para que el servidor sepa que el taxi sigue conectado aunque no se mueva. */
@@ -154,11 +143,6 @@ public class TaxistaViewModel extends AndroidViewModel {
         if (uid != null && taxi != null && taxi.getEstado() == EstadoTaxi.LIBRE) {
             taxis.ponerFueraDeServicio(uid);
         }
-    }
-
-    private void marcarPublicada(Ubicacion u) {
-        ultimaPublicada = u;
-        horaUltimaPublicacion = System.currentTimeMillis();
     }
 
     private Taxi taxiActual() {

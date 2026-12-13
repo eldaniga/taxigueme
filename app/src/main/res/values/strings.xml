@@ -144,6 +144,8 @@
     <string name="finalizar_viaje">Finalizar viaje</string>
     <string name="confirmar_finalizar">¿Habéis llegado al destino?</string>
     <string name="volver_al_panel">Volver al panel</string>
+    <string name="llega_en">Llega en ≈%1$d min (%2$s)</string>
+    <string name="destino_en">Destino en ≈%1$d min (%2$s)</string>
     <string name="cancelado_por_pasajero">El pasajero ha cancelado el viaje</string>
 
     <!-- Oferta de viaje al taxista (característica 7) -->
